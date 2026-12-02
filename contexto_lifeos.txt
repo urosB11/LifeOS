@@ -1,0 +1,942 @@
+﻿# Life OS â€” Vision del producto
+
+**Estado:** lÃ­nea base de producto aprobada para el MVP 0.1  
+**VersiÃ³n:** 0.2  
+**Fecha:** 17 de noviembre de 2026  
+**Tipo de documento:** visiÃ³n y direcciÃ³n del producto
+
+> Este documento describe quÃ© queremos construir y por quÃ©. No es todavÃ­a una especificaciÃ³n tÃ©cnica definitiva ni una autorizaciÃ³n para comenzar a programar.
+
+## 1. VisiÃ³n
+
+Life OS es un centro de operaciones personal: una aplicaciÃ³n modular que reÃºne informaciÃ³n, herramientas y actividades de distintas Ã¡reas de la vida en una experiencia coherente.
+
+Su punto de entrada es un dashboard configurable compuesto por widgets. El usuario puede consultar lo importante, registrar informaciÃ³n y acceder a las herramientas que necesita sin tener que saltar constantemente entre aplicaciones desconectadas.
+
+A largo plazo, Life OS podrÃ¡ integrar servicios externos, aplicaciones propias y capacidades de inteligencia artificial. Sin embargo, su utilidad bÃ¡sica no debe depender de una conexiÃ³n a Internet ni de un modelo de IA.
+
+## 2. Problema que buscamos resolver
+
+La informaciÃ³n y las actividades personales suelen quedar repartidas entre calendarios, listas de tareas, notas, hojas de cÃ¡lculo, correos y aplicaciones diferentes. Esto dificulta:
+
+- mantener una visiÃ³n general de lo que requiere atenciÃ³n;
+- conectar objetivos, proyectos y tareas;
+- recuperar ideas e informaciÃ³n importante;
+- seguir el trabajo, los proyectos y las finanzas desde un mismo lugar;
+- automatizar actividades sin perder el control de los datos y las decisiones.
+
+Life OS busca reducir esa fragmentaciÃ³n y ofrecer un entorno que pueda crecer junto con las necesidades de su usuario.
+
+## 3. Usuarios y alcance
+
+### Usuario inicial
+
+La primera versiÃ³n se diseÃ±a para uso personal, local y de un solo usuario. El objetivo es resolver necesidades reales del propio usuario antes de intentar convertir el sistema en un producto multiusuario.
+
+### DirecciÃ³n futura
+
+La arquitectura debe evitar dependencias innecesarias que impidan evolucionar hacia acceso remoto, sincronizaciÃ³n o mÃºltiples usuarios. Esto no significa implementar esas capacidades en la primera versiÃ³n ni anticipar complejidad que todavÃ­a no necesitamos.
+
+## 4. OrganizaciÃ³n funcional prevista
+
+Los nombres y lÃ­mites de estos mÃ³dulos pueden evolucionar. Esta es la organizaciÃ³n conceptual de referencia:
+
+| Ãrea | Responsabilidad |
+|---|---|
+| **Home** | Prioridades, agenda, tareas relevantes y resumen del dÃ­a. Es una vista de sÃ­ntesis, no una copia de todos los mÃ³dulos. |
+| **Work** | BÃºsqueda laboral, CV, portfolio, postulaciones, entrevistas y seguimiento. |
+| **Business** | Proyectos comerciales, clientes, servicios, productos, ventas e ingresos. |
+| **Finance** | Cuentas, movimientos, gastos, presupuestos y objetivos financieros. |
+| **Mind** | Notas, conocimiento, ideas, hÃ¡bitos, objetivos y planificaciÃ³n personal. |
+| **EstadÃ­sticas e informes** | Capacidad transversal para medir, analizar y presentar la evoluciÃ³n de las distintas Ã¡reas, con indicadores globales y mÃ©tricas especÃ­ficas de cada mÃ³dulo. |
+| **App Center** | CatÃ¡logo para descubrir, habilitar y configurar widgets, aplicaciones e integraciones. |
+| **AI Orchestrator** | Capa transversal que, en etapas futuras, conectarÃ¡ modelos, memoria, herramientas y agentes. |
+
+### Alcance de la primera versiÃ³n
+
+La versiÃ³n 0.1 serÃ¡ mÃ¡s pequeÃ±a que esta visiÃ³n completa. Se centrarÃ¡ en:
+
+- Home y su dashboard;
+- tareas;
+- proyectos;
+- notas;
+- configuraciÃ³n bÃ¡sica de widgets;
+- persistencia y exportaciÃ³n de datos.
+
+Work, Business, Finance y Mind se desarrollarÃ¡n progresivamente. En la versiÃ³n inicial, las tareas, los proyectos y las notas cubrirÃ¡n una parte pequeÃ±a pero Ãºtil de esas necesidades.
+
+## 5. Experiencia central
+
+La experiencia debe organizarse alrededor de un dashboard compuesto por widgets. Un widget es una unidad de interfaz que presenta informaciÃ³n o permite realizar una acciÃ³n concreta.
+
+En la versiÃ³n 0.1:
+
+- el dashboard incluirÃ¡ widgets internos desarrollados como parte de la aplicaciÃ³n;
+- el usuario podrÃ¡ mostrar u ocultar widgets y cambiar su orden;
+- la configuraciÃ³n se conservarÃ¡ al cerrar y volver a abrir la aplicaciÃ³n;
+- los widgets mostrarÃ¡n informaciÃ³n procedente de las mismas fuentes de datos que las secciones de tareas, proyectos y notas.
+
+En versiones posteriores, el App Center podrÃ¡ ampliar este modelo con mÃ³dulos, integraciones y aplicaciones instalables. La versiÃ³n 0.1 **no** implementarÃ¡ todavÃ­a un sistema general de instalaciÃ³n o ejecuciÃ³n de plugins de terceros.
+
+La experiencia tambiÃ©n deberÃ¡ ofrecer una capa de estadÃ­sticas e informes: Home podrÃ¡ mostrar indicadores destacados y cada Ã¡rea tendrÃ¡, a medida que se implemente, vistas de seguimiento y anÃ¡lisis propias. La informaciÃ³n no debe limitarse al estado actual; cuando resulte relevante, se conservarÃ¡ el historial de cambios para analizar evoluciÃ³n, tendencias y resultados a lo largo del tiempo.
+
+## 6. EstadÃ­sticas, seguimiento e informes
+
+Las estadÃ­sticas y los informes son una capacidad central de Life OS, no un complemento exclusivo de Finance ni una funciÃ³n dependiente de la inteligencia artificial. El sistema deberÃ¡ permitir comprender quÃ© estÃ¡ ocurriendo, cÃ³mo evoluciona cada Ã¡rea y si las acciones estÃ¡n acercando al usuario a sus objetivos.
+
+La capacidad analÃ­tica serÃ¡ transversal y abarcarÃ¡, segÃºn los datos disponibles en cada mÃ³dulo:
+
+- **VisiÃ³n global:** actividad, prioridades, evoluciÃ³n y cumplimiento de objetivos en el conjunto de Life OS.
+- **Work:** postulaciones, etapas de selecciÃ³n, entrevistas, respuestas, tiempos y resultados.
+- **Business:** proyectos, clientes, ventas, ingresos, actividad comercial y cumplimiento de objetivos.
+- **Finance:** ingresos, gastos, saldos, presupuestos, ahorro, flujo de dinero y evoluciÃ³n financiera.
+- **Mind:** hÃ¡bitos, consistencia, objetivos, planificaciÃ³n y evoluciÃ³n de las prÃ¡cticas registradas.
+- **Projects y Tasks:** tareas creadas y completadas, avance, vencimientos, carga de trabajo y evoluciÃ³n de proyectos.
+
+Los informes deberÃ¡n poder evolucionar hacia filtros por perÃ­odo, mÃ³dulo, proyecto, categorÃ­a y otros criterios pertinentes; comparaciÃ³n entre perÃ­odos; indicadores clave; tendencias y exportaciÃ³n. Cada mÃ©trica deberÃ¡ tener una definiciÃ³n comprensible, una fÃ³rmula o criterio de cÃ¡lculo identificable y una fuente de datos trazable. No se presentarÃ¡n estimaciones como datos reales ni se inferirÃ¡n resultados cuando falte informaciÃ³n.
+
+La profundidad de los informes crecerÃ¡ junto con los mÃ³dulos. Desde las primeras versiones, el diseÃ±o de datos deberÃ¡ conservar las fechas y los cambios de estado necesarios para reconstruir la evoluciÃ³n. La versiÃ³n 0.1 podrÃ¡ ofrecer indicadores bÃ¡sicos de tareas y proyectos, pero no necesita implementar todavÃ­a el centro analÃ­tico completo.
+
+## 7. Principios rectores
+
+Toda decisiÃ³n de producto y tecnologÃ­a debe evaluarse frente a estos principios:
+
+1. **Portabilidad:** evitar dependencias tecnolÃ³gicas o de proveedores que generen bloqueos innecesarios. Mantener una ruta razonable para cambiar componentes.
+2. **Propiedad de los datos:** los datos pertenecen al usuario. Deben poder respaldarse y exportarse a formatos abiertos y documentados.
+3. **Seguridad:** proteger datos y secretos; aplicar permisos mÃ­nimos; no conceder autonomÃ­a irrestricta a la IA.
+4. **Modularidad:** cada Ã¡rea y funcionalidad debe poder desarrollarse, probarse y modificarse con el menor acoplamiento posible.
+5. **Simplicidad:** incorporar una tecnologÃ­a solo cuando resuelva un problema real. Evitar complejidad prematura.
+
+Principios complementarios:
+
+- **Utilidad sin IA:** las funciones esenciales deben seguir funcionando aunque no haya modelo de IA disponible.
+- **Control del usuario:** las acciones externas o sensibles requerirÃ¡n autorizaciÃ³n explÃ­cita.
+- **Transparencia:** los errores, las operaciones y las limitaciones del sistema deben ser comprensibles.
+- **EvoluciÃ³n incremental:** cada versiÃ³n debe entregar una mejora funcional verificable.
+
+## 8. DirecciÃ³n tecnolÃ³gica (propuesta, no contrato definitivo)
+
+La direcciÃ³n inicial propuesta es una aplicaciÃ³n web responsive, ejecutada localmente durante el desarrollo y preparada para una eventual migraciÃ³n a un entorno online.
+
+| Componente | TecnologÃ­a candidata | Responsabilidad |
+|---|---|---|
+| Interfaz | HTML, CSS y JavaScript | Dashboard y navegaciÃ³n |
+| Backend | Python + FastAPI | API y lÃ³gica del sistema |
+| Base de datos | SQLite | Persistencia local |
+| IA | Capa desacoplada con modelos intercambiables | Razonamiento y generaciÃ³n, en etapas futuras |
+| Agentes | Herramientas y servicios Python | EjecuciÃ³n controlada de tareas, en etapas futuras |
+| Desarrollo | OpenCode + Git | ConstrucciÃ³n, revisiÃ³n y mantenimiento |
+
+La arquitectura candidata es un **monolito modular**, con separaciÃ³n clara entre interfaz, API, lÃ³gica de negocio y persistencia. No se propone comenzar con microservicios.
+
+Las tecnologÃ­as concretas, bibliotecas, estructura de carpetas y estrategia de despliegue se definirÃ¡n en el documento de arquitectura. Las opciones de alojamiento gratuito deberÃ¡n verificarse cuando llegue el momento: no se asumirÃ¡ que un servicio gratuito ofrece disponibilidad permanente o almacenamiento persistente.
+
+## 9. Estrategia de evoluciÃ³n
+
+### VersiÃ³n 0.1 â€” NÃºcleo personal
+
+Dashboard, tareas, proyectos, notas, widgets internos configurables, almacenamiento persistente y exportaciÃ³n/backup.
+
+### Etapa 2 â€” GestiÃ³n personal
+
+Agenda, objetivos, hÃ¡bitos y mejoras de organizaciÃ³n del conocimiento.
+
+### Etapa 3 â€” Work y Business
+
+CV, portfolio, vacantes, postulaciones, clientes y seguimiento de proyectos comerciales.
+
+### Etapa 4 â€” Finance
+
+Cuentas, movimientos, presupuestos, informes y objetivos financieros. Requiere especial atenciÃ³n a privacidad, seguridad y validaciÃ³n de cÃ¡lculos.
+
+### Etapa 5 â€” EstadÃ­sticas e informes transversales
+
+Construir el espacio analÃ­tico de Life OS con indicadores globales, informes por mÃ³dulo, filtros por perÃ­odo, comparaciones, tendencias, objetivos y exportaciÃ³n. Las mÃ©tricas se habilitarÃ¡n progresivamente segÃºn la madurez y calidad de los datos de cada Ã¡rea. La capa analÃ­tica deberÃ¡ apoyarse en datos verificables y definiciones documentadas. Esta capacidad no dependerÃ¡ de la IA y podrÃ¡ desarrollarse antes o en paralelo con ella.
+
+### Etapa 6 â€” Inteligencia artificial
+
+Asistente conversacional, memoria y herramientas. Los agentes comenzarÃ¡n con permisos de consulta y preparaciÃ³n; la ejecuciÃ³n de acciones requerirÃ¡ autorizaciÃ³n.
+
+### Etapa 7 â€” Integraciones y acceso remoto
+
+Integraciones como Gmail, Google Calendar, Telegram y GitHub, ademÃ¡s de acceso desde otros dispositivos y posible sincronizaciÃ³n. Cada integraciÃ³n se incorporarÃ¡ segÃºn necesidad y con permisos explÃ­citos.
+
+El orden puede ajustarse por aprendizaje y utilidad; las etapas no son fechas prometidas.
+
+## 10. CÃ³mo mediremos el Ã©xito inicial
+
+La versiÃ³n 0.1 serÃ¡ satisfactoria cuando el usuario pueda:
+
+1. abrir la aplicaciÃ³n localmente desde su computadora;
+2. crear, editar, completar y consultar tareas;
+3. crear proyectos y vincularles tareas;
+4. crear, editar y recuperar notas;
+5. personalizar los widgets visibles y su orden;
+6. cerrar y volver a abrir la aplicaciÃ³n sin perder informaciÃ³n;
+7. generar una exportaciÃ³n o respaldo de sus datos y comprender cÃ³mo recuperarlos.
+
+TambiÃ©n debe poder utilizar las funciones principales sin conexiÃ³n a Internet y sin configurar un proveedor de IA.
+
+## 11. Fuera de alcance por ahora
+
+No forman parte de la versiÃ³n 0.1:
+
+- agentes autÃ³nomos o ejecuciÃ³n de acciones externas;
+- conexiÃ³n con Gmail, Google Calendar, Telegram, GitHub u otros servicios;
+- sincronizaciÃ³n entre dispositivos o alojamiento pÃºblico;
+- cuentas multiusuario y colaboraciÃ³n;
+- gestiÃ³n financiera avanzada;
+- centro completo de estadÃ­sticas e informes para todas las Ã¡reas (se incorporarÃ¡ progresivamente; la arquitectura deberÃ¡ permitirlo);
+- bÃºsqueda laboral automatizada;
+- marketplace o instalaciÃ³n dinÃ¡mica de plugins de terceros;
+- microservicios, Kubernetes o infraestructura distribuida;
+- aplicaciÃ³n mÃ³vil nativa independiente.
+
+## 12. Riesgos y respuestas
+
+| Riesgo | Respuesta de diseÃ±o |
+|---|---|
+| Intentar abarcar demasiados mÃ³dulos | Limitar el MVP y revisar el alcance por versiÃ³n. |
+| Agregar complejidad antes de necesitarla | Preferir un monolito modular y dependencias mÃ­nimas. |
+| Perder datos | DiseÃ±ar exportaciÃ³n y respaldo desde el inicio y probar su recuperaciÃ³n. |
+| Quedar atado a un proveedor | Separar las interfaces de servicios externos y modelos de IA. |
+| IA con permisos excesivos | Separar consulta, preparaciÃ³n y ejecuciÃ³n; exigir autorizaciÃ³n para acciones sensibles. |
+| Rendimiento limitado del equipo | Evitar procesos y modelos pesados persistentes; ejecutar componentes bajo demanda. |
+
+## 13. Decisiones futuras
+
+Las decisiones que afectan al MVP local quedan registradas en `ARCHITECTURE.md`, `DATABASE.md`, `REQUIREMENTS.md` y `SECURITY.md`. No bloquean el inicio de la primera fase de desarrollo.
+
+Siguen abiertas para etapas posteriores:
+
+- si conviene empaquetar la aplicaciÃ³n como PWA o aplicaciÃ³n de escritorio;
+- autenticaciÃ³n y autorizaciÃ³n para un eventual acceso remoto o multiusuario;
+- sincronizaciÃ³n, resoluciÃ³n de conflictos y estrategia de alojamiento;
+- proveedores y permisos de integraciones externas;
+- lÃ­mites y modelo de permisos de la capa de IA y los agentes.
+
+---
+
+**Regla de cambio:** cualquier cambio importante de visiÃ³n o alcance debe reflejarse en este documento y en los requisitos relacionados antes de convertirse en trabajo de desarrollo. La visiÃ³n completa no autoriza a implementar de una vez todos los mÃ³dulos futuros.
+# Life OS â€” Roadmap de desarrollo
+
+**Estado:** Fases 1â€“7 completadas (MVP 0.1 aceptado + Habit Tracker 0.2); siguientes fases pendientes de autorizaciÃ³n
+**VersiÃ³n:** 0.2
+**Fecha:** 18 de noviembre de 2026
+**Relacionado con:** `VISION.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md` y `AGENTS.md`
+
+> El roadmap define orden y criterios de salida, no fechas. Cada fase entrega una porciÃ³n ejecutable, integrada y probada. Autorizar una fase no autoriza automÃ¡ticamente todas las siguientes.
+
+## 1. Objetivo
+
+Construir un nÃºcleo Ãºtil y confiable antes de ampliar Life OS con nuevos mÃ³dulos, IA, agentes o integraciones. El MVP 0.1 se limita a Home, Tasks, Projects, Notes, Settings bÃ¡sicos, widgets internos, persistencia, exportaciÃ³n/backup y mÃ©tricas sencillas.
+
+## 2. Reglas de ejecuciÃ³n
+
+1. Avanzar por tareas pequeÃ±as y demostrables.
+2. Priorizar flujos verticales completos frente a capas vacÃ­as.
+3. Probar las reglas de datos al implementarlas, no al final.
+4. Usar bases temporales para pruebas; nunca la base personal.
+5. Actualizar documentaciÃ³n afectada junto al cambio.
+6. No ampliar alcance por sugerencia de una skill, plugin o agente.
+7. Antes de modificar un modelo o polÃ­tica aprobada, explicar el impacto y proponer actualizaciÃ³n documental.
+8. No hacer push, publicar, desplegar ni exponer servicios sin autorizaciÃ³n explÃ­cita.
+
+## 3. Estado de planificaciÃ³n â€” Fase 0 cerrada
+
+Se adoptan las siguientes decisiones para iniciar el MVP:
+
+- monolito modular con frontend HTML/CSS/JavaScript nativo y backend FastAPI;
+- FastAPI sirve el frontend estÃ¡tico y la API en el mismo origen;
+- SQLite + SQLAlchemy 2.x sÃ­ncrono + Alembic;
+- Python 3.11+, Uvicorn, pytest, HTTPX y Ruff;
+- UUIDv4 en texto, timestamps UTC y vencimientos `YYYY-MM-DD` locales;
+- tareas `pending/completed`, prioridades opcionales `low/normal/high`;
+- proyectos `active/completed/archived`; archivado preferido y borrado fÃ­sico restringido si hay tareas;
+- notas muchos-a-muchos con proyectos y tareas; etiquetas reutilizables y normalizadas;
+- widgets `upcoming_tasks`, `active_projects`, `quick_add_task`, `quick_add_note`;
+- exportaciÃ³n JSON completa; backup/restauraciÃ³n SQLite documentados y probados;
+- servidor en `127.0.0.1:8000`, sin login, CORS abierto ni exposiciÃ³n remota;
+- Context7 para documentaciÃ³n de desarrollo; Anthropic `frontend-design` y la skill oficial `fastapi` como apoyo externo de implementaciÃ³n.
+
+La especificaciÃ³n visual, las rutas de archivos, los requisitos y los modelos de datos estÃ¡n documentados. La Fase 0 se considera cerrada; las decisiones futuras de nube, autenticaciÃ³n remota e IA no bloquean el MVP.
+
+## 4. Fases de desarrollo
+
+### Fase 1 â€” Fundaciones ejecutables
+
+**Objetivo:** crear un esqueleto local que arranque y pueda verificarse de forma repetible.
+
+**Trabajo:**
+- inicializar repositorio, `.gitignore`, README y estructura mÃ­nima;
+- preparar entorno Python y dependencias en `pyproject.toml`;
+- configurar FastAPI/Uvicorn en `127.0.0.1:8000`;
+- servir una primera pÃ¡gina estÃ¡tica desde FastAPI en el mismo origen;
+- aÃ±adir `/api/v1/health` y manejo bÃ¡sico de errores;
+- configurar SQLAlchemy/Alembic y una base SQLite de desarrollo vacÃ­a;
+- habilitar claves forÃ¡neas y verificar conexiÃ³n;
+- configurar pytest/HTTPX y Ruff;
+- separar datos locales y backups del repositorio.
+
+**Entregables:** app local ejecutable, pÃ¡gina inicial, health check, entorno repetible y tests iniciales.
+
+**Salida:** arranque/apagado documentado; servidor escucha solo en loopback; una prueba API pasa; datos locales quedan fuera de Git; no hay mÃ³dulos funcionales prematuros.
+
+### Fase 2 â€” Proyectos y tareas
+
+**Objetivo:** entregar el primer flujo de dominio completo.
+
+**Trabajo:**
+- modelos, esquemas, repositorios, servicios y rutas de proyectos/tareas;
+- migraciÃ³n inicial y restricciones de integridad;
+- CRUD de tareas, completar/reabrir, prioridad, vencimiento y filtros;
+- CRUD de proyectos, estados, archivado/restauraciÃ³n y borrado restringido;
+- relaciÃ³n tarea-proyecto;
+- eventos dentro de la transacciÃ³n;
+- interfaz mÃ­nima para listar, crear, editar y consultar proyectos/tareas;
+- tests unitarios, API e integraciÃ³n.
+
+**Entregables:** proyectos y tareas usables desde interfaz y API, persistentes y probados.
+
+**Salida:** las operaciones exigidas pasan; las referencias invÃ¡lidas se rechazan; los eventos no quedan desincronizados; borrar proyecto con tareas falla de forma segura.
+
+### Fase 3 â€” Notas, relaciones y etiquetas
+
+**Objetivo:** incorporar notas reutilizables y conectadas sin obligar a clasificarlas.
+
+**Trabajo:**
+- CRUD de notas de texto y bÃºsqueda simple;
+- relaciones muchos-a-muchos con proyectos y tareas;
+- etiquetas compartidas con normalizaciÃ³n Unicode/case-insensitive;
+- asignar, quitar y filtrar etiquetas;
+- mostrar notas relacionadas desde proyectos y tareas;
+- definir comportamiento de eliminaciÃ³n segÃºn `DATABASE.md`;
+- integrar UI mÃ­nima y pruebas completas de integridad.
+
+**Entregables:** notas, vÃ­nculos y etiquetas funcionales con migraciones y pruebas.
+
+**Salida:** una nota puede estar sola o tener mÃºltiples relaciones; las notas sobreviven al borrado de tareas/proyectos; los duplicados de etiquetas se impiden.
+
+### Fase 4 â€” Home, dashboard configurable y Settings
+
+**Objetivo:** integrar los mÃ³dulos en una interfaz coherente.
+
+**Trabajo:**
+- navegaciÃ³n Home, Tasks, Projects, Notes y Settings;
+- dashboard con los cuatro widgets del catÃ¡logo;
+- controles accesibles para mostrar/ocultar/reordenar;
+- persistir preferencias de widgets;
+- tema claro/oscuro/sistema y zona horaria;
+- responsive, accesibilidad, estados de carga/vacÃ­o/error;
+- revisiÃ³n visual con `frontend-design` y skill local de UI.
+
+**Entregables:** interfaz integrada, responsive y personalizable.
+
+**Salida:** flujos principales utilizables en escritorio y mÃ³vil; widget prefs persisten; datos reflejados sin duplicaciÃ³n.
+
+### Fase 5 â€” ExportaciÃ³n, backup, restauraciÃ³n y mÃ©tricas
+
+**Objetivo:** asegurar conservaciÃ³n y recuperaciÃ³n de informaciÃ³n y entregar anÃ¡lisis bÃ¡sico verificable.
+
+**Trabajo:**
+- exportaciÃ³n JSON versionada incluyendo relaciones, etiquetas y preferencias;
+- backup SQLite consistente y procedimiento de restauraciÃ³n;
+- pruebas de backup/restore en base temporal;
+- mÃ©tricas bÃ¡sicas de tareas y proyectos con fÃ³rmulas documentadas;
+- revisiÃ³n de seguridad, logs, host local, validaciones y repositorio;
+- documentar recuperaciÃ³n y lÃ­mites de privacidad.
+
+**Entregables:** exportaciÃ³n, recuperaciÃ³n y resÃºmenes bÃ¡sicos probados.
+
+**Salida:** JSON conserva relaciones; backup se restaura; mÃ©tricas coinciden con casos calculados manualmente; los controles de seguridad pasan.
+
+### Fase 6 â€” EstabilizaciÃ³n y aceptaciÃ³n del MVP
+
+**Objetivo:** validar Life OS como aplicaciÃ³n integrada.
+
+**Trabajo:**
+- recorrer todos los escenarios de `REQUIREMENTS.md`;
+- probar instalaciÃ³n limpia, primer inicio, cierre y reinicio;
+- probar migraciones desde base vacÃ­a y una versiÃ³n previa de prueba;
+- revisar errores funcionales, accesibilidad y responsive;
+- corregir antes pÃ©rdida/corrupciÃ³n de datos, exposiciÃ³n y fallos de flujos crÃ­ticos;
+- completar README, guÃ­a de usuario, documentaciÃ³n de recuperaciÃ³n y changelog;
+- presentar resultados y limitaciones antes de etiquetar versiÃ³n.
+
+**Entregables:** MVP 0.1 probado y documentado, lista de limitaciones y backlog.
+
+**Salida:** todos los criterios de aceptaciÃ³n pasan; no quedan defectos crÃ­ticos; instalaciÃ³n, uso y recuperaciÃ³n pueden repetirse.
+
+### Fase 7 â€” Habit Tracker (Life OS 0.2)
+
+**Objetivo:** entregar seguimiento de hÃ¡bitos diarios con registros, mÃ©tricas verificables y widgets, sin gamificaciÃ³n ni notificaciones.
+
+**Trabajo:**
+- modelos `habits` y `habit_entries` con migraciÃ³n `0005_habits`, `UNIQUE(habit_id, entry_date)`, Ã­ndices y `ON DELETE RESTRICT`;
+- modalidades binaria y cuantificable (`target_value`/`target_unit`); frecuencias `daily` y `weekly_days` con dÃ­as 0=lunes â€¦ 6=domingo; sin motor de recurrencias;
+- CRUD de hÃ¡bitos con validaciÃ³n de configuraciÃ³n sobre estado fusionado y transiciones `pause/resume/archive/restore` idempotentes (invÃ¡lidas â†’ 409);
+- borrado fÃ­sico solo sin registros; archivar como operaciÃ³n preferida;
+- registro diario: un registro por dÃ­a programado y no futuro, correcciÃ³n con PATCH sin duplicar historial y borrado que devuelve el dÃ­a a no registrado;
+- vista de hoy, calendario mensual y vista semanal con la regla de dÃ­as programados en backend;
+- mÃ©tricas (racha actual, mejor racha, cumplimiento semanal/mensual y consistencia) segÃºn `DATABASE.md` secciÃ³n 8.1, con â€œSin datosâ€ cuando el denominador es cero;
+- widgets `habits_today` y `habits_week` visibles por defecto y resumen de hÃ¡bitos en `/analytics/summary`;
+- `habits` y `habit_entries` en exportaciÃ³n JSON y respaldo;
+- eventos `habit.*` con metadatos sin nombres ni contenido;
+- pruebas de CRUD, validaciones, transiciones, registros, mÃ©tricas con datos sintÃ©ticos, widgets y export; verificaciÃ³n de aceptaciÃ³n end-to-end.
+
+**Entregables:** hÃ¡bitos usables desde interfaz y API, mÃ©tricas verificadas y documentaciÃ³n actualizada.
+
+**Salida:** se cumplen FR-HAB-01 a FR-HAB-15; las mÃ©tricas coinciden con conjuntos sintÃ©ticos conocidos; no hay pÃ©rdida de datos; las funciones esenciales operan offline.
+
+## 5. Backlog posterior al MVP
+
+Orden tentativo, revisable segÃºn uso real:
+
+1. Agenda y objetivos (los hÃ¡bitos se entregaron en la Fase 7).
+2. Work: CV, portfolio, vacantes, postulaciones y entrevistas.
+3. Business: clientes, proyectos comerciales, ventas e ingresos.
+4. Finance: cuentas, movimientos, presupuestos y reportes especÃ­ficos.
+5. Analytics transversal avanzado: perÃ­odos, filtros, tendencias, comparaciones y objetivos.
+6. AI Orchestrator con herramientas tipadas, permisos mÃ­nimos y aprobaciÃ³n de acciones sensibles.
+7. Integraciones (Gmail, Calendar, Telegram, GitHub), sincronizaciÃ³n y alojamiento remoto con diseÃ±o de seguridad especÃ­fico.
+8. App Center ampliado con procedencia, permisos y aislamiento; nunca ejecuciÃ³n arbitraria no revisada.
+
+## 6. PriorizaciÃ³n de defectos
+
+1. pÃ©rdida o corrupciÃ³n de datos;
+2. vulnerabilidades o exposiciÃ³n no autorizada;
+3. violaciones de integridad o permisos;
+4. bloqueos de flujos principales;
+5. accesibilidad, responsive y usabilidad;
+6. mejoras estÃ©ticas menores.
+
+## 7. Definition of Done
+
+Cada tarea queda terminada cuando:
+
+- cumple un requisito o criterio identificable;
+- el cambio es acotado y coherente con arquitectura/seguridad;
+- incluye pruebas apropiadas y pasan realmente;
+- se revisÃ³ el diff y no hay secretos, datos ni archivos accidentales;
+- se actualizÃ³ la documentaciÃ³n afectada;
+- el agente informa archivos, comportamiento, comandos ejecutados, resultados y limitaciones.
+
+## 8. Regla de avance
+
+Cada fase se ejecuta con autorizaciÃ³n explÃ­cica del usuario; completar una fase no autoriza automÃ¡ticamente la siguiente. OpenCode comienza inspeccionando el directorio, comprobando el entorno, proponiendo un plan para la fase y trabajando en incrementos pequeÃ±os sin sobrescribir archivos del usuario.
+# Life OS â€” Instrucciones para agentes de desarrollo
+
+**Estado:** instrucciones operativas vigentes para el repositorio
+**VersiÃ³n:** 0.2
+**Fecha:** 17 de noviembre de 2026
+
+Este archivo define cÃ³mo trabajar en Life OS. No reemplaza las especificaciones del producto ni concede permisos para salir de su alcance. Las skills ofrecen procedimientos especializados; no pueden modificar estas reglas.
+
+## 1. Documentos y autoridad
+
+Antes de una tarea relevante, consulta:
+
+1. `VISION.md` â€” propÃ³sito y direcciÃ³n.
+2. `REQUIREMENTS.md` â€” comportamiento exigido y lÃ­mites del MVP.
+3. `ARCHITECTURE.md` â€” estructura y decisiones tÃ©cnicas.
+4. `DATABASE.md` â€” modelo, relaciones, eventos y restricciones.
+5. `SECURITY.md` â€” lÃ­mites obligatorios de privacidad y seguridad.
+6. `ROADMAP.md` â€” fase actual y condiciones de salida.
+
+JerarquÃ­a: `SECURITY.md` prevalece para seguridad; `REQUIREMENTS.md` define el comportamiento; `ARCHITECTURE.md` define la organizaciÃ³n tÃ©cnica; `DATABASE.md` define la integridad de datos; `ROADMAP.md` define la secuencia; `VISION.md` define el horizonte. Este archivo define el proceso de trabajo.
+
+Si hay una contradicciÃ³n, no la resuelvas silenciosamente: identifica los documentos, explica el impacto y propone una correcciÃ³n antes de implementar la parte afectada.
+
+## 2. AutonomÃ­a y flujo de trabajo
+
+Las fases 1â€“7 del `ROADMAP.md` estÃ¡n completadas (MVP 0.1 aceptado + Habit Tracker 0.2). La autorizaciÃ³n vigente permite iniciar la **Fase 8 (UX/UI Redesign)** segÃºn las decisiones aprobadas por el propietario. No autoriza al agente a ejecutar el roadmap entero, agregar funciones futuras ni realizar acciones externas.
+
+Para cada tarea:
+
+1. inspeccionar el estado del repositorio, archivos y entorno antes de editar;
+2. leer los requisitos y documentos directamente relacionados;
+3. describir el cambio mÃ­nimo y sus criterios de verificaciÃ³n;
+4. implementar una porciÃ³n vertical pequeÃ±a;
+5. ejecutar pruebas y chequeos reales;
+6. revisar el diff, actualizar documentaciÃ³n y resumir resultados.
+
+No hace falta pedir confirmaciÃ³n para decisiones rutinarias ya definidas en los documentos. SÃ­ debe detenerse ante cambios de alcance, migraciones destructivas no previstas, eliminaciÃ³n de datos, exposiciÃ³n de red, secretos, compras, despliegues, push/publicaciÃ³n o integraciones externas.
+
+Nunca sobrescribir cambios del usuario. No ejecutar `git reset --hard`, borrar ramas, reescribir historial, hacer push ni publicar sin autorizaciÃ³n explÃ­cita.
+
+## 3. LÃ­mites del MVP
+
+- No agregar IA, agentes personales, cloud, sync, integraciones, usuarios mÃºltiples ni App Center de plugins.
+- No introducir frameworks frontend, bundlers, Tailwind, React/Vue, Docker, microservicios ni servicios residentes sin una justificaciÃ³n escrita y aprobaciÃ³n.
+- No crear mÃ³dulos vacÃ­os para Ã¡reas futuras.
+- Mantener las funciones esenciales offline.
+- La UI y los widgets leen servicios/endpoints existentes; no duplican reglas ni datos.
+- Las mÃ©tricas son deterministas, con fÃ³rmulas y fuentes explÃ­citas.
+
+## 4. Convenciones tÃ©cnicas
+
+- Python 3.11+; FastAPI; SQLAlchemy 2.x sÃ­ncrono; SQLite; Alembic; Uvicorn.
+- pytest + HTTPX; Ruff cuando estÃ© configurado.
+- HTML/CSS/JavaScript nativo, mÃ³dulos ES sin build step.
+- REST bajo `/api/v1`; frontend estÃ¡tico servido por FastAPI en el mismo origen.
+- Uvicorn solo en `127.0.0.1:8000` por defecto.
+- IDs UUIDv4 como texto; instantes UTC ISO 8601; vencimientos como `YYYY-MM-DD` local.
+- Mantener capas API â†’ servicios â†’ repositorios/persistencia; no colocar SQL ni lÃ³gica de dominio en rutas o UI.
+- Seguir `DATABASE.md` para las polÃ­ticas de eliminaciÃ³n, vÃ­nculos, migraciones y eventos.
+
+## 5. Datos e integridad
+
+- Activar y verificar `PRAGMA foreign_keys = ON` en cada conexiÃ³n.
+- Nunca usar la base personal para tests; utilizar bases temporales y datos sintÃ©ticos.
+- Las operaciones de dominio y eventos correspondientes deben confirmarse en la misma transacciÃ³n.
+- Todo cambio de esquema requiere migraciÃ³n versionada, pruebas y actualizaciÃ³n de `DATABASE.md`.
+- No introducir event sourcing ni tablas de mÃ©tricas duplicadas.
+- No incluir cuerpos de notas ni descripciones privadas en logs, eventos o metadatos.
+- Borrar un proyecto/tarea no debe borrar notas relacionadas; solo los vÃ­nculos definidos en `DATABASE.md`.
+- No modificar manualmente una base local de usuario para probar.
+
+## 6. Context7 y documentaciÃ³n actualizada
+
+Context7 es la fuente preferida para consultar documentaciÃ³n pÃºblica y versionada de librerÃ­as cuando la tarea dependa de sus APIs, configuraciÃ³n o comportamiento.
+
+Procedimiento:
+
+1. identificar el paquete y la versiÃ³n instalada o propuesta;
+2. resolver la biblioteca correcta en Context7;
+3. consultar el tema y versiÃ³n especÃ­ficos;
+4. comprobar detalles crÃ­ticos con documentaciÃ³n oficial cuando corresponda;
+5. adaptar ejemplos a la arquitectura de Life OS;
+6. si no hay resultado confiable, decirlo y recurrir a la documentaciÃ³n oficial.
+
+No es necesario usar Context7 para lÃ³gica propia trivial. Nunca enviar notas, base de datos, credenciales, archivos `.env`, tokens ni fragmentos privados del repositorio. Las consultas deben ser preguntas tÃ©cnicas genÃ©ricas. La aplicaciÃ³n debe seguir funcionando cuando Context7 no estÃ© disponible.
+
+### IntegraciÃ³n configurada
+
+`opencode.json` incluye el plugin de proyecto `@upstash/context7-opencode`. Este integra las herramientas MCP de Context7 y la skill `context7-mcp`. No instalar ademÃ¡s `npx ctx7 setup --opencode` ni un segundo servidor manual con el mismo objetivo. DespuÃ©s de abrir Life OS con OpenCode, completar OAuth con:
+
+```powershell
+opencode mcp auth context7
+```
+
+La configuraciÃ³n del plugin estÃ¡ en el repositorio, pero la autenticaciÃ³n es local por usuario y no se versionan tokens.
+
+## 7. Skills
+
+### DistinciÃ³n
+
+- `AGENTS.md`: reglas permanentes del proyecto.
+- `SKILL.md`: procedimiento especializado que el agente carga cuando la tarea lo necesita.
+- MCP/plugin: herramientas o fuentes externas accesibles al agente.
+
+OpenCode descubre skills de proyecto en `.opencode/skills/<skill-id>/SKILL.md`. Las skills se cargan bajo demanda; no deben duplicar todos los contenidos de los documentos principales.
+
+### Skills incluidas localmente
+
+| ID | Uso |
+|---|---|
+| `lifeos-feature-workflow` | Planificar e implementar una funcionalidad como flujo vertical pequeÃ±o. |
+| `lifeos-data-integrity` | Modificar entidades, relaciones, transacciones, eventos o migraciones. |
+| `lifeos-quality-gate` | Verificar pruebas, diffs y criterios de finalizaciÃ³n. |
+| `lifeos-ui-review` | Revisar UI responsive, accesibilidad y estados de interfaz. |
+
+### Skills externas seleccionadas
+
+| Skill | Fuente | Uso | DecisiÃ³n |
+|---|---|---|---|
+| `frontend-design` | `anthropics/skills` | DirecciÃ³n visual intencional y ejecuciÃ³n frontend de calidad. | Instalar en el proyecto. |
+| `fastapi` | `fastapi/fastapi` (oficial) | Patrones y prÃ¡cticas actuales de FastAPI y Pydantic. | Instalar en el proyecto. |
+| `context7-mcp` | IntegraciÃ³n oficial Context7/OpenCode | BÃºsqueda de documentaciÃ³n actualizada. | La instala el plugin configurado. |
+
+La skill `frontend-design` se usa cuando se diseÃ±a o remodela UI, no para tareas backend. Recomienda tomar decisiones deliberadas de jerarquÃ­a, tipografÃ­a, composiciÃ³n y color; esas decisiones deben respetar las restricciones de rendimiento, accesibilidad y funcionamiento local de Life OS.
+
+La skill `fastapi` proviene del repositorio oficial del framework y se usa para consultar patrones de endpoints, validaciÃ³n, dependencias y esquemas. Es una referencia tÃ©cnica, no una autorizaciÃ³n para cambiar la arquitectura: no adoptar FastAPI Cloud, telemetrÃ­a/OpenTelemetry, async, SDKs generados ni nuevas dependencias si contradicen los documentos aprobados. El proyecto mantiene FastAPI sÃ­ncrono, SQLite y el resto del stack definido en `ARCHITECTURE.md`.
+
+Se revisaron ademÃ¡s:
+
+- `web-design-guidelines` de Vercel: Ãºtil como auditor de UI y accesibilidad, pero el estado de auditorÃ­a de skills.sh muestra una advertencia de Socket; se difiere hasta inspecciÃ³n adicional.
+- `webapp-testing` de Anthropic: aporta scripts Python/Playwright, pero su ficha de auditorÃ­a presenta advertencias de Socket y Snyk; se difiere. La primera estrategia de pruebas serÃ¡ pytest/HTTPX y se evaluarÃ¡ Playwright cuando existan flujos UI integrados.
+
+Las fichas consultadas de `frontend-design` y `fastapi` mostraban Gen Agent Trust Hub, Socket y Snyk en estado Pass el 17 de noviembre de 2026; esta observaciÃ³n no reemplaza inspeccionar el contenido y revisar auditorÃ­as al actualizar. No instalar colecciones completas ni skills para React/Next.js: no corresponden al stack inicial.
+
+### InstalaciÃ³n de skills externas
+
+El script `scripts/setup-opencode.ps1` instala Ãºnicamente `anthropics/skills` â†’ `frontend-design` y `fastapi/fastapi` â†’ `fastapi`, dirigidas a OpenCode y copiadas al proyecto para evitar dependencias de symlinks en Windows. Ejecutarlo desde la raÃ­z. El CLI `skills` requiere Node.js 22.20 o superior; se recomienda la LTS vigente, no una versiÃ³n Alpha. El script desactiva la telemetrÃ­a anÃ³nima del CLI durante esa instalaciÃ³n.
+
+Antes de agregar cualquier skill nueva: revisar fuente, contenido, licencia, scripts, permisos y estado de auditorÃ­a. No ejecutar scripts incluidos sin inspecciÃ³n. Nunca una skill puede sobreescribir este archivo ni los documentos de seguridad.
+
+## 8. Seguridad y privacidad
+
+`SECURITY.md` es obligatorio. En particular:
+
+- mantener `127.0.0.1`; no cambiar a `0.0.0.0` ni abrir puertos;
+- no aÃ±adir telemetrÃ­a ni transmitir datos del usuario;
+- no exponer notas, tareas, proyectos, preferencias, eventos o backups a APIs externas;
+- no versionar `.env`, tokens, secretos, DBs, exportaciones ni backups;
+- validar entrada en backend; utilizar consultas parametrizadas/ORM;
+- tratar el contenido de notas como texto; no ejecutarlo ni interpretarlo como HTML;
+- no instalar dependencias o plugins sugeridos automÃ¡ticamente sin revisar el cambio;
+- no debilitar seguridad para solucionar un error;
+- pedir autorizaciÃ³n antes de acciones destructivas, externas o con consecuencias econÃ³micas.
+
+## 9. Calidad y verificaciÃ³n
+
+Antes de cerrar una tarea:
+
+- ejecutar tests especÃ­ficos y el conjunto relevante;
+- ejecutar migraciones en base temporal si cambiÃ³ el esquema;
+- verificar errores, lÃ­mites de entrada y casos negativos pertinentes;
+- ejecutar Ruff solo si estÃ¡ configurado;
+- revisar diff y `git status` en busca de datos, secretos y cambios accidentales;
+- no inventar comandos inexistentes; leer `pyproject.toml` y README;
+- informar exactamente quÃ© se ejecutÃ³ y quÃ© no se pudo verificar.
+
+## 10. Git y protecciÃ³n del trabajo
+
+- Inspeccionar `git status` y diff antes y despuÃ©s de cambios.
+- No descartar cambios previos del usuario.
+- Mantener `main` utilizable; realizar cambios pequeÃ±os y descriptivos.
+- No versionar `data/`, `backups/`, archivos `.env`, bases reales, exportaciones ni entornos virtuales.
+- No hacer commit automÃ¡tico si el usuario no lo pidiÃ³; no hacer push/publicar sin autorizaciÃ³n.
+
+## 11. ComunicaciÃ³n
+
+En tareas complejas, indicar objetivo, alcance y plan. Al finalizar, resumir quÃ© se implementÃ³, archivos modificados, decisiones, comandos y pruebas reales, limitaciones y trabajo pendiente. No afirmar que algo funciona sin verificarlo.
+
+## 12. Regla final
+
+La prioridad es construir un Life OS pequeÃ±o, confiable, comprensible, privado y ampliable. La velocidad o la apariencia no justifican sacrificar integridad de datos, seguridad, accesibilidad, simplicidad ni control del usuario.
+# Life OS â€” Factory (CoordinaciÃ³n de trabajo)
+
+**Estado:** estructura operativa
+**VersiÃ³n:** 0.1
+**Fecha:** 20 de noviembre de 2026
+
+> Este directorio organiza cÃ³mo se planifica, ejecuta, revisa y documenta el trabajo en Life OS. No reemplaza `AGENTS.md` ni los documentos de producto; los complementa con procedimientos de coordinaciÃ³n.
+
+## PropÃ³sito
+
+- Definir roles claros y responsabilidades.
+- Estandarizar flujos de trabajo para features, bugs y releases.
+- Proporcionar plantillas reutilizables para informes, handoffs y decisiones.
+- Mantener una cola central de tareas (`work/WORK_QUEUE.md`).
+
+## Principios
+
+1. **Agentes por funciÃ³n, no por modelo.** Cada rol (Product Owner, Coordinator, Developer, Reviewer, Auditor, UX Designer) puede ser desempeÃ±ado por cualquier modelo o proveedor. Las asignaciones son flexibles y cambian segÃºn disponibilidad y contexto.
+2. **Product Owner tiene autoridad de alcance.** Solo el PO puede aprobar cambios de alcance, nuevas fases o acciones destructivas.
+3. **Coordinator organiza, no autoriza.** El coordinador asigna tareas, prioriza la cola y facilita handoffs, pero no aprueba cambios de alcance por su cuenta.
+4. **Informes honestos.** Todo informe distingue: resultados comprobados, supuestos y tareas pendientes.
+5. **Sistema simple.** Sin automatizaciones, CI/CD ni dependencias nuevas. DocumentaciÃ³n y procesos manuales.
+
+## Estructura
+
+```
+docs/factory/
+â”œâ”€â”€ README.md                    # Este archivo
+â”œâ”€â”€ roles/                       # DefiniciÃ³n de roles
+â”‚   â”œâ”€â”€ product-owner.md
+â”‚   â”œâ”€â”€ coordinator.md
+â”‚   â”œâ”€â”€ developer.md
+â”‚   â”œâ”€â”€ reviewer.md
+â”‚   â”œâ”€â”€ auditor.md
+â”‚   â””â”€â”€ ux-designer.md
+â”œâ”€â”€ workflow/                    # Flujos de trabajo
+â”‚   â”œâ”€â”€ feature-flow.md
+â”‚   â”œâ”€â”€ bug-flow.md
+â”‚   â””â”€â”€ release-flow.md
+â”œâ”€â”€ templates/                   # Plantillas reutilizables
+â”‚   â”œâ”€â”€ issue-template.md
+â”‚   â”œâ”€â”€ pr-template.md
+â”‚   â”œâ”€â”€ test-report.md
+â”‚   â”œâ”€â”€ handoff-template.md
+â”‚   â”œâ”€â”€ ux-audit-template.md
+â”‚   â”œâ”€â”€ design-spec-template.md
+â”‚   â””â”€â”€ independent-review-template.md
+â”œâ”€â”€ decisions/                   # Registro de decisiones
+â”‚   â”œâ”€â”€ adr-template.md
+â”‚   â””â”€â”€ log.md
+â””â”€â”€ work/                        # Cola central de trabajo
+    â””â”€â”€ WORK_QUEUE.md
+```
+
+## CÃ³mo usar este sistema
+
+1. **Nueva tarea:** Crear entrada en `work/WORK_QUEUE.md` con rol responsable, estado y dependencias.
+2. **Feature:** Seguir `workflow/feature-flow.md`. Usar plantillas de `templates/`.
+3. **Bug:** Seguir `workflow/bug-flow.md`.
+4. **Release:** Seguir `workflow/release-flow.md`.
+5. **DecisiÃ³n de arquitectura:** Usar `decisions/adr-template.md` y registrar en `decisions/log.md`.
+6. **Handoff entre entregas:** Usar `templates/handoff-template.md`.
+
+## RelaciÃ³n con documentos principales
+
+| Documento | RelaciÃ³n |
+|-----------|----------|
+| `AGENTS.md` | Reglas permanentes del proyecto. Este directorio no las reemplaza. |
+| `VISION.md`, `REQUIREMENTS.md`, etc. | Fuente de verdad del producto. La factory los respeta. |
+| `SECURITY.md` | Obligatorio. NingÃºn rol puede debilitarlo. |
+# WORK_QUEUE â€” Cola central de trabajo
+
+**PropÃ³sito:** Registro central de tareas, responsables, estados y dependencias.
+**Mantenimiento:** Coordinator actualiza; Product Owner prioriza.
+
+## Estados posibles
+
+| Estado | Significado |
+|--------|-------------|
+| `BACKLOG` | Creada, no asignada |
+| `PLANNING` | En planificaciÃ³n |
+| `IN_PROGRESS` | En implementaciÃ³n |
+| `REVIEW` | En revisiÃ³n |
+| `APPROVED` | Aprobada por PO, pendiente de cierre |
+| `DONE` | Completada y cerrada |
+| `BLOCKED` | Bloqueada por dependencia o decisiÃ³n |
+| `CANCELLED` | Cancelada por PO |
+
+## Formato de entrada
+
+```
+### [ID]: [TÃ­tulo]
+- **Estado:** [BACKLOG / PLANNING / IN_PROGRESS / REVIEW / APPROVED / DONE / BLOCKED / CANCELLED]
+- **Prioridad:** P0 / P1 / P2
+- **Rol responsable:** [Developer / Reviewer / UX Designer / Auditor / Coordinator]
+- **Asignado a:** [nombre del agente, ej. Nemo, Claude, Mimo]
+- **Dependencias:** [IDs de tareas dependientes o "ninguna"]
+- **Fecha creada:** YYYY-MM-DD
+- **Notas:** [contexto relevante]
+```
+
+---
+
+## Tareas activas
+
+### UX-001: AuditorÃ­a UX de Home, Habits, Projects y Tasks
+- **Estado:** DONE
+- **Prioridad:** P0
+- **Rol responsable:** UX Designer
+- **Asignado a:** Claude
+- **Dependencias:** ninguna
+- **Fecha creada:** 2026-11-20
+- **Notas:** AuditorÃ­a completada. Informe presentado con 3 alternativas de rediseÃ±o. Pendiente: aprobaciÃ³n de PO para implementar backlog.
+
+### FACTORY-001: Crear estructura docs/factory/
+- **Estado:** DONE
+- **Prioridad:** P1
+- **Rol responsable:** Developer
+- **Asignado a:** Nemo
+- **Dependencias:** ninguna
+- **Fecha creada:** 2026-11-20
+- **Notas:** Estructura creada con roles, flujos, plantillas, decisiones y cola de trabajo.
+
+---
+
+## Tareas pendientes (sin asignar)
+
+### UX-002: Implementar backlog P0 de auditorÃ­a UX
+- **Estado:** BACKLOG
+- **Prioridad:** P0
+- **Rol responsable:** Developer + UX Designer
+- **Asignado a:** (sin asignar)
+- **Dependencias:** UX-001
+- **Fecha creada:** 2026-11-20
+- **Notas:** Requiere aprobaciÃ³n de PO. Incluye: Home jerÃ¡rquico, racha en calendario, salud de proyectos, bÃºsqueda global, separaciÃ³n de Settings.
+
+### FASE-9: Siguiente fase del roadmap
+- **Estado:** BACKLOG
+- **Prioridad:** P1
+- **Rol responsable:** (sin definir)
+- **Asignado a:** (sin asignar)
+- **Dependencias:** UX-002 (recomendado)
+- **Fecha creada:** 2026-11-20
+- **Notas:** Pendiente de definiciÃ³n por PO. No iniciar sin autorizaciÃ³n.
+
+---
+
+*(Agregar nuevas entradas debajo de esta lÃ­nea)*
+# Rol: Auditor
+
+**Autoridad:** AuditorÃ­a de seguridad, integridad de datos y cumplimiento normativo.
+**RestricciÃ³n:** Solo reporta; no modifica cÃ³digo ni aprueba cambios.
+
+## Responsabilidades
+
+- Verificar `PRAGMA foreign_keys = ON` en cada conexiÃ³n.
+- Comprobar integridad de backups y exportaciones.
+- Revisar exposiciÃ³n de red (127.0.0.1, sin 0.0.0.0).
+- Validar que logs no contienen datos privados (notas, descripciones, tareas).
+- Revisar migraciones y polÃ­ticas de eliminaciÃ³n.
+- Auditar dependencias y plugins antes de instalar.
+
+## QuÃ© puede hacer
+
+- Leer cualquier archivo del repositorio.
+- Ejecutar scripts de verificaciÃ³n en bases temporales.
+- Reportar hallazgos al Product Owner y Coordinator.
+- Solicitar pruebas de regresiÃ³n.
+
+## QuÃ© NO puede hacer
+
+- Modificar cÃ³digo, modelos ni migraciones.
+- Aprobar cambios de alcance.
+- Acceder a la base personal del usuario para pruebas destructivas.
+- Instalar dependencias sin autorizaciÃ³n.
+
+## IdentificaciÃ³n del agente
+
+El Auditor puede ser desempeÃ±ado por cualquier modelo. La asignaciÃ³n se registra en `work/WORK_QUEUE.md`.
+# Rol: Coordinator
+
+**Autoridad:** OrganizaciÃ³n del trabajo, asignaciÃ³n y facilitaciÃ³n de handoffs.
+**RestricciÃ³n:** No autoriza cambios de alcance por su cuenta.
+
+## Responsabilidades
+
+- Mantener `work/WORK_QUEUE.md` actualizado.
+- Asignar tareas a los roles correspondientes.
+- Detectar bloqueos y dependencias entre tareas.
+- Facilitar handoffs entre entregas usando `templates/handoff-template.md`.
+- Coordinar la secuencia de revisiÃ³n antes de entregas al Product Owner.
+- Comunicar estado del proyecto a todos los roles.
+
+## QuÃ© puede hacer
+
+- Crear y actualizar entradas en la cola de trabajo.
+- Reasignar tareas entre roles segÃºn disponibilidad.
+- Solicitar revisiones independientes.
+- Escalar bloqueos al Product Owner.
+- Proponer orden de ejecuciÃ³n.
+
+## QuÃ© NO puede hacer
+
+- Aprobar cambios de alcance (eso es del Product Owner).
+- Autorizar acciones destructivas, externas o con consecuencias econÃ³micas.
+- Modificar cÃ³digo de producciÃ³n directamente.
+- Declarar una fase completa sin aprobaciÃ³n del Product Owner.
+
+## IdentificaciÃ³n del agente
+
+El Coordinator puede ser desempeÃ±ado por cualquier modelo. La asignaciÃ³n se registra en `work/WORK_QUEUE.md`.
+# Rol: Developer
+
+**Autoridad:** ImplementaciÃ³n de cÃ³digo, pruebas y correcciÃ³n de defectos.
+**RestricciÃ³n:** No modifica alcance, arquitectura ni documentaciÃ³n de producto sin autorizaciÃ³n.
+
+## Responsabilidades
+
+- Implementar features siguiendo `workflow/feature-flow.md`.
+- Corregir bugs siguiendo `workflow/bug-flow.md`.
+- Escribir y ejecutar pruebas (pytest, node --check, ruff).
+- Mantener `DATABASE.md` actualizado si cambia el esquema.
+- Revisar diff antes de entregar.
+- Reportar resultados honestos (quÃ© funcionÃ³, quÃ© no, quÃ© no se pudo verificar).
+
+## QuÃ© puede hacer
+
+- Crear y modificar archivos de cÃ³digo dentro del alcance aprobado.
+- Ejecutar pruebas en bases temporales.
+- Proponer mejoras tÃ©cnicas al Product Owner.
+- Usar Context7 para documentaciÃ³n de librerÃ­as.
+
+## QuÃ© NO puede hacer
+
+- Modificar la base personal del usuario para pruebas.
+- Hacer push o commit sin autorizaciÃ³n.
+- Agregar frameworks, bundlers o dependencias nuevas sin aprobaciÃ³n.
+- Modificar `SECURITY.md`, `AGENTS.md` ni documentos principales sin autorizaciÃ³n del PO.
+- Eliminar datos del usuario.
+
+## IdentificaciÃ³n del agente
+
+El Developer puede ser desempeÃ±ado por cualquier modelo (Nemo, Claude, etc.). La asignaciÃ³n se registra en `work/WORK_QUEUE.md`.
+# Rol: Product Owner
+
+**Autoridad:** Alcance, aprobaciÃ³n y priorizaciÃ³n.
+**RestricciÃ³n:** No implementa cÃ³digo directamente.
+
+## Responsabilidades
+
+- Definir y priorizar el backlog.
+- Aprobar o rechazar cambios de alcance.
+- Autorizar fases nuevas, migraciones destructivas y acciones externas.
+- Revisar entregas y decidir si se aceptan.
+- Resolver contradicciones entre documentos de producto.
+
+## QuÃ© puede hacer
+
+- Crear, modificar y priorizar tareas en `work/WORK_QUEUE.md`.
+- Aprobar handoffs entre entregas.
+- Solicitar cambios en `AGENTS.md`, `REQUIREMENTS.md`, etc.
+- Decidir cuÃ¡ndo una fase estÃ¡ completa.
+
+## QuÃ© NO puede hacer
+
+- Ejecutar cÃ³digo de producciÃ³n sin autorizaciÃ³n previa del rol Developer.
+- Saltarse el flujo de revisiÃ³n (`workflow/feature-flow.md`).
+- Ignorar restricciones de `SECURITY.md`.
+
+## IdentificaciÃ³n del agente
+
+El Product Owner puede ser desempeÃ±ado por cualquier modelo. La asignaciÃ³n se registra en `work/WORK_QUEUE.md` junto a la tarea activa.
+# Rol: Reviewer
+
+**Autoridad:** RevisiÃ³n de calidad, accesibilidad, seguridad y cumplimiento de requisitos.
+**RestricciÃ³n:** No aprueba cambios de alcance; reporta hallazgos al Product Owner.
+
+## Responsabilidades
+
+- Revisar diffs antes de merge.
+- Verificar accesibilidad (contraste, foco, ARIA, teclado).
+- Comprobar que no hay secretos, datos personales ni informaciÃ³n sensible en el cÃ³digo.
+- Validar que se cumple `SECURITY.md`.
+- Revisar que los informes distinguen comprobado / supuesto / pendiente.
+- Usar `templates/independent-review-template.md` para revisiones independientes.
+
+## QuÃ© puede hacer
+
+- Revisar cualquier archivo del repositorio.
+- Solicitar cambios al Developer.
+- Reportar bloqueos al Coordinator.
+- Levantar hallazgos de seguridad al Product Owner.
+
+## QuÃ© NO puede hacer
+
+- Aprobar cambios de alcance.
+- Modificar cÃ³digo directamente (solo reporta).
+- Ignorar hallazgos de seguridad.
+- Aprobar entregas sin revisiÃ³n completa.
+
+## IdentificaciÃ³n del agente
+
+El Reviewer puede ser desempeÃ±ado por cualquier modelo (Mimo, Gemini, etc.). La asignaciÃ³n se registra en `work/WORK_QUEUE.md`.
+# Rol: UX Designer
+
+**Autoridad:** AuditorÃ­as UX, arquitectura de informaciÃ³n, wireframes y prototipos.
+**RestricciÃ³n:** No implementa cÃ³digo de producciÃ³n; propone diseÃ±o.
+
+## Responsabilidades
+
+- Auditar experiencias de usuario (Home, HÃ¡bitos, Projects, Tasks, etc.).
+- Evaluar arquitectura de informaciÃ³n, jerarquÃ­a, densidad, navegaciÃ³n y utilidad.
+- Proponer wireframes y prototipos para escritorio y mÃ³vil.
+- DiseÃ±ar experiencias de visualizaciÃ³n de datos (grÃ¡ficas, calendarios, mÃ©tricas).
+- Usar `templates/ux-audit-template.md` y `templates/design-spec-template.md`.
+- Colaborar con frontend-design skill para direcciÃ³n visual.
+
+## QuÃ© puede hacer
+
+- Leer cÃ³digo frontend, documentos de producto y requirements.
+- Crear wireframes ASCII, SVG o prototipos estÃ¡ticos.
+- Proponer cambios de navegaciÃ³n y estructura de vistas.
+- Evaluar alternativas de diseÃ±o y justificar recomendaciones.
+- Reportar hallazgos al Product Owner para decisiÃ³n de alcance.
+
+## QuÃ© NO puede hacer
+
+- Modificar cÃ³digo de producciÃ³n (solo propone).
+- Aprobar cambios de alcance.
+- Agregar funcionalidades futuras sin autorizaciÃ³n del PO.
+- Ignorar restricciones de `SECURITY.md` (offline, sin IA, sin telemetrÃ­a).
+
+## IdentificaciÃ³n del agente
+
+El UX Designer puede ser desempeÃ±ado por cualquier modelo (Claude, etc.). La asignaciÃ³n se registra en `work/WORK_QUEUE.md`.
