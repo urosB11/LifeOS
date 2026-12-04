@@ -4,6 +4,7 @@ import { renderProjectsView, renderProjectDetailView } from "./projects.js";
 import { renderTasksView } from "./tasks.js";
 import { renderNotesView } from "./notes.js";
 import { renderHabitsView } from "./habits.js";
+import { destroyCalendarView, renderCalendarView } from "./calendar.js";
 import { renderHomeView } from "./home.js";
 import { renderSettingsView } from "./settings.js";
 
@@ -76,11 +77,16 @@ export function showToast(message, type = "info", duration = 4000) {
   const container = ensureToastContainer();
   const toast = document.createElement("div");
   toast.className = `toast toast--${type}`;
-  toast.innerHTML = `
-    <span>${message}</span>
-    <button class="toast__close" aria-label="Cerrar">&times;</button>
-  `;
-  const closeBtn = toast.querySelector(".toast__close");
+  // El mensaje puede venir del backend (`detail`): se inserta como texto,
+  // nunca como HTML (SECURITY.md: tratar notas y respuestas como texto).
+  const text = document.createElement("span");
+  text.textContent = message === null || message === undefined ? "" : String(message);
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "toast__close";
+  closeBtn.setAttribute("aria-label", "Cerrar");
+  closeBtn.textContent = "×";
+  toast.append(text, closeBtn);
   closeBtn.addEventListener("click", () => toast.remove());
   container.appendChild(toast);
   if (duration > 0) {
@@ -182,11 +188,44 @@ function setActiveNav(path) {
   });
 }
 
+/** Id de entidad de una ruta `#/{sección}/{id}`; null si no hay id válido. */
+function entityIdFromHash(hash, section) {
+  if (!hash.startsWith(`${section}/`)) return null;
+  const raw = hash.slice(section.length + 1);
+  if (!raw) return null;
+  try {
+    return decodeURIComponent(raw);
+  } catch (error) {
+    // Percent-encoding malformado: se usa el valor crudo sin lanzar.
+    return raw;
+  }
+}
+
 async function route() {
   const hash = location.hash || "#/";
+  const isCalendarRoute = hash === "#/calendar" || hash.startsWith("#/calendar/");
+  if (isCalendarRoute) {
+    viewEl.classList.remove("card");
+    viewEl.classList.add("calendar-page");
+  } else {
+    destroyCalendarView();
+    viewEl.classList.remove("calendar-page");
+    viewEl.classList.add("card");
+  }
+
   // "#/home" es un alias legible de "#/" (el dashboard real)
-  // "#/projects/:id" mantiene activo el enlace de Proyectos
-  const navHash = hash.startsWith("#/projects/") ? "#/projects" : hash;
+  // "#/projects/:id", "#/tasks/:id" y "#/habits/:id" son rutas por entidad
+  // (CAL-003 Sprint C) y mantienen activo el enlace de su módulo
+  // "#/calendar/(day|week|month)" mantiene activo el enlace de Calendario
+  const navHash = hash.startsWith("#/projects/")
+    ? "#/projects"
+    : hash.startsWith("#/tasks/")
+      ? "#/tasks"
+      : hash.startsWith("#/habits/")
+        ? "#/habits"
+        : hash.startsWith("#/calendar")
+          ? "#/calendar"
+          : hash;
   setActiveNav(navHash === "#/home" ? "#/" : navHash);
 
   if (hash === "#/" || hash === "" || hash === "#/home") {
@@ -198,12 +237,14 @@ async function route() {
   } else if (hash.startsWith("#/projects/")) {
     const projectId = hash.replace("#/projects/", "");
     await renderProjectDetailView(viewEl, API_BASE, projectId);
-  } else if (hash === "#/tasks") {
-    await renderTasksView(viewEl, API_BASE);
+  } else if (hash === "#/tasks" || hash.startsWith("#/tasks/")) {
+    await renderTasksView(viewEl, API_BASE, entityIdFromHash(hash, "#/tasks"));
   } else if (hash === "#/notes") {
     await renderNotesView(viewEl, API_BASE);
-  } else if (hash === "#/habits") {
-    await renderHabitsView(viewEl, API_BASE);
+  } else if (hash === "#/habits" || hash.startsWith("#/habits/")) {
+    await renderHabitsView(viewEl, API_BASE, entityIdFromHash(hash, "#/habits"));
+  } else if (hash === "#/calendar" || hash.startsWith("#/calendar/")) {
+    await renderCalendarView(viewEl, API_BASE);
   } else if (hash === "#/settings") {
     await renderSettingsView(viewEl, API_BASE);
   } else {

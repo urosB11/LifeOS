@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 from app.core.clock import local_today
 from app.db.activity import record_event
+from app.modules.calendar.links import purge_entity_links
 from app.modules.habits import metrics, scheduling
 from app.modules.habits.repository import HabitEntryRepository, HabitRepository
 from app.modules.habits.schemas import (
@@ -166,6 +167,9 @@ class HabitService:
             return False
         if self.habit_repo.count_entries_by_habit(habit_id) > 0:
             return False
+        # CAL-002 §11 (P5): purga los vínculos del calendario en la MISMA
+        # transacción que el borrado; no puede quedar un link huérfano.
+        purge_entity_links(self.db, "habit", habit_id)
         self.habit_repo.delete(habit)
         record_event(
             self.db,

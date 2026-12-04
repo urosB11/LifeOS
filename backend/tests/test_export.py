@@ -18,10 +18,11 @@ def test_export_returns_versioned_json(client):
     response = client.get("/api/v1/export")
     assert response.status_code == 200, response.text
     assert response.headers["content-type"].startswith("application/json")
-    assert response.headers["x-lifeos-format-version"] == "2"
+    # CAL-002 Stage 2: v2 → v3 al sumar las tablas del calendario (§17).
+    assert response.headers["x-lifeos-format-version"] == "3"
 
     data = response.json()
-    assert data["format_version"] == 2
+    assert data["format_version"] == 3
     assert "exported_at" in data
     assert len(data["projects"]) == 1
     assert len(data["tasks"]) == 1
@@ -33,6 +34,36 @@ def test_export_returns_versioned_json(client):
     assert len(data["habit_entries"]) == 1
     assert data["habit_entries"][0]["habit_id"] == habit["id"]
     assert data["habit_entries"][0]["entry_date"] == "2026-01-02"
+    # Calendario (CAL-002 Stage 2): la fila sembrada `Local` viaja en v3
+    assert len(data["calendars"]) == 1
+    assert data["calendars"][0]["name"] == "Local"
+    # Eventos y vínculos viajan con sus IDs y relaciones (FR-CAL-07)
+    task = client.post(
+        "/api/v1/tasks", json={"title": "Tarea vinculada", "status": "pending"}
+    ).json()
+    event = client.post(
+        "/api/v1/calendar/events",
+        json={
+            "title": "Evento exportado",
+            "all_day": True,
+            "start_date": "2026-12-18",
+            "end_date": "2026-12-18",
+            "links": [{"entity_type": "task", "entity_id": task["id"]}],
+        },
+    ).json()
+    assert event["id"]
+
+    data = client.get("/api/v1/export").json()
+    assert len(data["calendar_events"]) == 1
+    exported_event = data["calendar_events"][0]
+    assert exported_event["id"] == event["id"]
+    assert exported_event["title"] == "Evento exportado"
+    assert exported_event["start_date"] == "2026-12-18"
+    assert len(data["calendar_event_links"]) == 1
+    exported_link = data["calendar_event_links"][0]
+    assert exported_link["event_id"] == event["id"]
+    assert exported_link["entity_type"] == "task"
+    assert exported_link["entity_id"] == task["id"]
     # Todas las tablas del MVP presentes
     for key in [
         "notes",
@@ -42,6 +73,9 @@ def test_export_returns_versioned_json(client):
         "note_tags",
         "habits",
         "habit_entries",
+        "calendars",
+        "calendar_events",
+        "calendar_event_links",
         "widget_preferences",
         "user_preferences",
         "activity_events",

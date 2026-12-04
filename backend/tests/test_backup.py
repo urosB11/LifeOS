@@ -32,6 +32,9 @@ def test_backup_sqlite_to_file_creates_valid_copy(tmp_path):
             "tags",
             "habits",
             "habit_entries",
+            "calendars",
+            "calendar_events",
+            "calendar_event_links",
             "widget_preferences",
             "user_preferences",
             "activity_events",
@@ -78,15 +81,33 @@ def test_restore_endpoint_roundtrip(client):
     aislado en un directorio temporal (nunca la base personal).
     """
     from app.db.session import SessionLocal, engine
+    from app.modules.calendar.models import CalendarEvent, CalendarEventLink
     from app.modules.projects.models import Project
     from sqlalchemy import delete, select
 
     # 1. Datos en la base activa (engine global aislado)
     with SessionLocal() as db:
         project = Project(name="Proyecto a restaurar", status="active")
-        db.add(project)
+        event = CalendarEvent(
+            calendar_id="00000000-0000-4000-8000-000000000001",
+            title="Evento a restaurar",
+            all_day=True,
+            start_date="2026-12-18",
+            end_date="2026-12-18",
+            status="confirmed",
+            source_type="local",
+        )
+        db.add_all([project, event])
+        db.flush()
+        link = CalendarEventLink(
+            event_id=event.id,
+            entity_type="project",
+            entity_id=project.id,
+        )
+        db.add(link)
         db.commit()
         project_id = project.id
+        event_id = event.id
 
     # 2. Backup por API
     resp = client.get("/api/v1/backup")
@@ -96,9 +117,12 @@ def test_restore_endpoint_roundtrip(client):
 
     # 3. Borrar los datos
     with SessionLocal() as db:
+        db.execute(delete(CalendarEventLink))
         db.execute(delete(Project))
+        db.execute(delete(CalendarEvent))
         db.commit()
         assert len(db.execute(select(Project)).scalars().all()) == 0
+        assert len(db.execute(select(CalendarEvent)).scalars().all()) == 0
 
     # 4. Restaurar desde el backup (cuerpo raw, sin multipart)
     resp = client.post(
@@ -115,9 +139,21 @@ def test_restore_endpoint_roundtrip(client):
         assert len(projects) == 1
         assert projects[0].id == project_id
         assert projects[0].name == "Proyecto a restaurar"
+        events = db.execute(select(CalendarEvent)).scalars().all()
+        assert len(events) == 1
+        assert events[0].id == event_id
+        assert events[0].title == "Evento a restaurar"
+        assert events[0].start_date == "2026-12-18"
+        links = db.execute(select(CalendarEventLink)).scalars().all()
+        assert len(links) == 1
+        assert links[0].event_id == event_id
+        assert links[0].entity_type == "project"
+        assert links[0].entity_id == project_id
 
     # Limpieza: no dejar datos en el engine global para otros tests
     with SessionLocal() as db:
+        db.execute(delete(CalendarEventLink))
         db.execute(delete(Project))
+        db.execute(delete(CalendarEvent))
         db.commit()
     engine.dispose()

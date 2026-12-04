@@ -471,6 +471,21 @@ export async function renderProjectDetailView(container, apiBase, projectId) {
       }
 
       renderDetail();
+      const summaryCard = contentEl.querySelector("#project-detail-summary");
+      if (summaryCard) {
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        summaryCard.scrollIntoView({
+          block: "center",
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+        summaryCard.classList.add("deep-link-focus");
+        window.setTimeout(
+          () => summaryCard.classList.remove("deep-link-focus"),
+          2600
+        );
+      }
     } catch (error) {
       titleEl.textContent = "Error";
       contentEl.innerHTML = `
@@ -494,7 +509,7 @@ export async function renderProjectDetailView(container, apiBase, projectId) {
     const overdueTasks = pendingTasks.filter(t => t.due_date && isOverdue(t.due_date));
 
     contentEl.innerHTML = `
-      <div class="card" style="margin-bottom:24px;">
+      <div id="project-detail-summary" class="card" style="margin-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
           <div>
             <h2 style="margin-top:0; margin-bottom:4px;">${escapeHtml(project.name)}</h2>

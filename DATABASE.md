@@ -27,8 +27,11 @@ Conservar tareas, proyectos, notas, etiquetas, hábitos, sus registros diarios, 
 | `activity_events` | Historial de cambios relevantes. |
 | `habits` | Hábitos con frecuencia, estado y objetivo opcional (Fase 7). |
 | `habit_entries` | Registro diario de un hábito por fecha (Fase 7). |
+| `calendars` | Calendario lógico; el local se siembra en la migración `0007` (CAL-002). |
+| `calendar_events` | Eventos temporales propios: día completo o con horario (CAL-002). |
+| `calendar_event_links` | Vinculación de un evento a tarea, proyecto o hábito (CAL-002). |
 
-No crear tablas para Work, Business, Finance, integraciones o agentes hasta que sus requisitos estén definidos. Mind se cubre por ahora con notas y hábitos; áreas sin requisitos definidos no crean tablas vacías.
+No crear tablas para Work, Business, Finance, integraciones o agentes hasta que sus requisitos estén definidos. Mind se cubre por ahora con notas y hábitos; áreas sin requisitos definidos no crean tablas vacías. Las tablas de sincronización con terceros (`calendar_sources`, `calendar_external_refs`) y las excepciones de recurrencia (`calendar_occurrence_overrides`) se crean solo cuando sus etapas estén autorizadas (CAL-002 §6.5).
 
 ## 3. Convenciones
 
@@ -54,6 +57,9 @@ Las tablas de unión usan claves primarias compuestas cuando corresponde. `widge
 - Habit status: `active`, `paused`, `archived`.
 - Habit frequency type: `daily`, `weekly_days`.
 - Habit entry status: `pending`, `completed`, `skipped`.
+- Calendar kind y calendar event source_type: `local`, `ics`, `google`, `caldav`, `microsoft` (los tres últimos reservados; restricción `CHECK` en `0007`).
+- Calendar event status: `confirmed`, `tentative`, `cancelled`.
+- Calendar event link entity_type: `task`, `project`, `habit` (restricción `CHECK` en `0007`).
 - Guardar valores estables en inglés en la base; localizar etiquetas solo en interfaz.
 - No almacenar valores calculables salvo que sean necesarios para preservar un evento histórico.
 
@@ -68,12 +74,21 @@ notes N ──────────── N tags      (note_tags)
 
 habits 1 ─────────── N habit_entries
 
+calendars 1 ───────── N calendar_events   (RESTRICT)
+calendar_events 1 ─── N calendar_event_links (CASCADE)
+
+tasks    ◄── entity_id ── calendar_event_links ──►  (sin FK: referencia polimórfica)
+projects ◄── entity_id ── calendar_event_links ──►
+habits   ◄── entity_id ── calendar_event_links ──►
+
 widget_preferences  (catálogo de widgets definido en código)
 user_preferences    (preferencias simples)
 activity_events     (historial complementario)
 ```
 
 Una nota puede tener cero vínculos y cero etiquetas. No se fuerza una clasificación. Una nota puede asociarse con varios proyectos y varias tareas, evitando duplicar contenido. Un hábito puede tener cero registros (aún no se registró ningún día).
+
+`calendar_event_links` referencia tareas, proyectos y hábitos por UUID **sin clave foránea**: una FK múltiple no es posible y una tabla intermedia por tipo duplicaría estructura. La existencia se valida en `service.py` al crear o modificar, y la eliminación de la entidad dueña purga sus vínculos en la misma transacción (CAL-002 §11), de modo que no quedan referencias huérfanas.
 
 ## 5. Tablas
 
@@ -255,6 +270,56 @@ Restricción `UNIQUE(habit_id, entry_date)`: un solo registro por hábito y fech
 
 Los registros existentes se conservan con su fecha y estado aunque después cambie la frecuencia o la configuración del hábito.
 
+### 5.13 `calendars`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `id` | TEXT | PK UUIDv4 (36 caracteres). |
+| `name` | TEXT | Obligatorio, no vacío tras trim. |
+| `color` | TEXT | Hex `#RRGGBB`; default `#3A9B8C`. |
+| `kind` | TEXT | `local`, `ics`, `google`, `caldav` o `microsoft`; default `local`. Restricción `CHECK`. |
+| `is_visible` | BOOLEAN | Default `true`; filtra la proyección. |
+| `is_read_only` | BOOLEAN | Default `false`; `true` para suscripciones ICS. |
+| `created_at` | TEXT | Instante UTC obligatorio. |
+| `updated_at` | TEXT | Instante UTC obligatorio. |
+
+La migración `0007` siembra un único calendario `Local` con UUID fijo `00000000-0000-4000-8000-000000000001`; todo evento creado en Stage 2 pertenece a él. El UUID fijo hace estables los tests y las exportaciones.
+
+### 5.14 `calendar_events`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `id` | TEXT | PK UUIDv4. |
+| `calendar_id` | TEXT | FK a `calendars.id`, `ON DELETE RESTRICT`. |
+| `title` | TEXT | Obligatorio, no vacío tras trim (máx. 200). |
+| `description` | TEXT | Nullable; texto plano (máx. 2000), nunca HTML. |
+| `location` | TEXT | Nullable (máx. 200). |
+| `all_day` | BOOLEAN | `true` = día completo. |
+| `start_date` | TEXT | Nullable; `YYYY-MM-DD` local, **solo si `all_day=true`**. |
+| `end_date` | TEXT | Nullable; `YYYY-MM-DD` local **inclusive**, solo si `all_day=true`. |
+| `starts_at_utc` | TEXT | Nullable; instante UTC canónico `YYYY-MM-DDTHH:MM:SSZ`, solo si `all_day=false`. |
+| `ends_at_utc` | TEXT | Nullable; ídem, estrictamente posterior al inicio. |
+| `timezone` | TEXT | Nullable; zona IANA del evento (timed y recurrencia). |
+| `rrule` | TEXT | Nullable; subconjunto RRULE. Columna presente desde `0007` pero **sin lógica hasta Stage 3**. |
+| `exdate` | TEXT | Nullable; JSON array de fechas locales excluidas. Igual que `rrule`: sin lógica hasta Stage 3. |
+| `status` | TEXT | `confirmed`, `tentative` o `cancelled`; default `confirmed`. |
+| `source_type` | TEXT | Mismo catálogo que `calendars.kind`; default `local`. Restricción `CHECK`. |
+| `created_at` | TEXT | Instante UTC obligatorio. |
+| `updated_at` | TEXT | Instante UTC obligatorio. |
+
+**Integridad de pares temporales** (restricción `CHECK` en `0007`, revalidada en `service.py`): `all_day=true` exige `start_date`/`end_date` presentes y `starts_at_utc`/`ends_at_utc` nulos; `all_day=false` exige lo contrario. El orden (`end_date >= start_date`, `ends_at_utc > starts_at_utc`) se valida en servicio por legibilidad del error. Los modelos ORM (`backend/app/modules/calendar/models.py`) declaran las mismas restricciones `CHECK` que la migración, de modo que el esquema creado por `create_all()` en los tests coincide con el de `0007`. `import_warnings` **no existe** en `0007`: se agrega por `ALTER TABLE` en `0009` (CAL-002 P2-8). No hay columna `source_id`: la identidad remota vive en `calendar_external_refs` (Stage 4/5).
+
+### 5.15 `calendar_event_links`
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `event_id` | TEXT | Parte de la PK; FK a `calendar_events.id`, `ON DELETE CASCADE`. |
+| `entity_type` | TEXT | `task`, `project` o `habit`. Parte de la PK. Restricción `CHECK`. |
+| `entity_id` | TEXT | UUID de la entidad destino. Parte de la PK. |
+| `created_at` | TEXT | Instante UTC obligatorio. |
+
+Clave primaria compuesta `(event_id, entity_type, entity_id)`. Referencia polimórfica **sin FK** a las tablas dueñas: la existencia se valida en `service.py` y la purga es transaccional desde el servicio dueño (§6). Un evento puede vincularse a la misma entidad solo una vez.
+
 ## 6. Integridad y eliminación
 
 - `tasks.project_id` usa `ON DELETE RESTRICT`: no se puede eliminar físicamente un proyecto que conserve tareas.
@@ -263,6 +328,9 @@ Los registros existentes se conservan con su fecha y estado aunque después camb
 - Eliminar una tarea requiere confirmación; sus filas en `note_task_links` se eliminan, y las notas quedan intactas.
 - Eliminar una nota elimina sus filas en `note_project_links`, `note_task_links` y `note_tags`; no elimina etiquetas compartidas.
 - `habit_entries.habit_id` usa `ON DELETE RESTRICT`: no se puede eliminar físicamente un hábito que conserve registros; archivar es la operación preferida.
+- `calendar_events.calendar_id` usa `ON DELETE RESTRICT`: no se puede eliminar un calendario que conserve eventos.
+- `calendar_event_links.event_id` usa `ON DELETE CASCADE`: borrar un evento borra sus vínculos.
+- Las referencias de `calendar_event_links` a `tasks`/`projects`/`habits` no tienen FK; el servicio dueño purga los vínculos en la misma transacción antes de eliminar la entidad (CAL-002 §11), de modo que no puede quedar ninguna referencia huérfana por camino alguno.
 - No hay cascadas desde Projects a Tasks ni desde Habits a HabitEntries.
 - Activar `PRAGMA foreign_keys = ON` por cada conexión SQLite.
 - Las operaciones relacionadas y el evento correspondiente forman una única transacción.
@@ -281,7 +349,10 @@ Crear índices para consultas reales del MVP:
 - `habit_entries(habit_id, entry_date)` y `habit_entries(entry_date)`;
 - `habit_entries UNIQUE(habit_id, entry_date)` (restricción, no índice adicional);
 - `activity_events(entity_type, entity_id, occurred_at)`;
-- `activity_events(event_type, occurred_at)`.
+- `activity_events(event_type, occurred_at)`;
+- `calendar_events(calendar_id)`, `calendar_events(starts_at_utc)`, `calendar_events(ends_at_utc)`;
+- `calendar_events(start_date)`, `calendar_events(end_date)`;
+- `calendar_event_links(entity_type, entity_id)`.
 
 La migración debe evitar índices duplicados ya creados por restricciones o claves primarias.
 
@@ -318,7 +389,9 @@ Si el denominador es cero (sin días programados en el período), mostrar “Sin
 
 ### 9.1 Exportación JSON
 
-La exportación incluye `format_version`, `exported_at`, `projects`, `tasks`, `notes`, `note_project_links`, `note_task_links`, `tags`, `note_tags`, `habits`, `habit_entries`, `widget_preferences`, `user_preferences` y `activity_events`. Se define de manera independiente del ORM y conserva IDs, relaciones y preferencias `position`, `column_span` y `row_span`. El cambio de forma incrementa `format_version`.
+La exportación incluye `format_version`, `exported_at`, `projects`, `tasks`, `notes`, `note_project_links`, `note_task_links`, `tags`, `note_tags`, `habits`, `habit_entries`, `calendars`, `calendar_events`, `calendar_event_links`, `widget_preferences`, `user_preferences` y `activity_events`. Se define de manera independiente del ORM y conserva IDs, relaciones y preferencias `position`, `column_span` y `row_span`. El cambio de forma incrementa `format_version`.
+
+`format_version` vigente: **3** (CAL-002 Stage 2, 2026-12-03). Las tablas de calendario ya se exportan: `calendars`, `calendar_events` y `calendar_event_links` viajan con sus IDs y relaciones (FR-CAL-07). La secuencia prevista es **4** en Stage 3 (`calendar_occurrence_overrides`) y **5** en Stage 4 (`calendar_sources`, `calendar_external_refs`, `import_warnings`). Secuencia completa en `DESIGN_TASK.md` §17.
 
 No se implementa importación de JSON desde la interfaz en el MVP.
 
@@ -333,6 +406,18 @@ Antes de restaurar, crear una copia adicional de la base actual. Validar que el 
 ## 10. Migraciones
 
 SQLAlchemy 2.x gestiona modelos y sesiones; Alembic gestiona cambios versionados de esquema. Cada cambio de esquema requiere migración, pruebas sobre base temporal y actualización de este documento. No usar `create_all()` como sustituto de migraciones en entornos con datos existentes.
+
+Migraciones existentes: `0001_initial_schema` → `0002_notes_tags` → `0003_dashboard_settings` → `0004_widget_boolean` → `0005_habits` → `0006_home_widget_grid` → `0007_calendar_core`. La verificación (`backend/verify_migrations.py`) cubre base vacía → head, downgrade/upgrade a versiones previas (incluido `0007 → 0006 → 0007`, que comprueba que las tablas de calendario se eliminan y que la fila sembrada `Local` se vuelve a crear), integridad y la fila sembrada `Local`.
+
+**Integración prevista con `product/mind-core` (CAL-002 P8, P1-2):** esa rama mantiene una cadena paralela `0006_mind → 0007_mind_canvas_edges → 0008_mind_canvas_history`, unida a `0006_home_widget_grid` por `0009_merge_evolution_mind` y cerrada en `0010_repair_mind_canvas_schema`. Tras el merge de ramas, Alembic quedaría con **dos cabezas** (`0007_calendar_core` y `0010_repair_mind_canvas_schema`) y `alembic upgrade head` fallará (sin pérdida de datos: Alembic se niega a avanzar con cabezas múltiples) hasta crear la revisión de merge prevista **`0011_merge_calendar_mind`** con `down_revision = ("0007_calendar_core", "0010_repair_mind_canvas_schema")`. **`0011` no existe todavía: se crea y ejecuta solo en la tarea de integración, con aprobación explícita.** Reglas de resolución de conflictos en esa tarea:
+
+- `backend/verify_migrations.py`: conservar el fix `shutil.which("alembic")` (mind-core aún tiene la ruta rota `sys.executable/alembic.exe`) y `ENV.pop("LIFEOS_DATABASE_URL")`; unificar `HEAD = "0011_merge_calendar_mind"`; combinar las verificaciones de ambas ramas (tablas de calendario + tablas mind + aserción de **una única cabeza** con `alembic heads`).
+- `DATABASE.md` (este archivo): combinar de forma aditiva las secciones de calendario (§5.13–§5.15) y las de mind; actualizar §10 con la cadena completa `0001 … 0011`.
+- Numeración: conviven `0007_calendar_core` y `0007_mind_canvas_edges` con **IDs de revisión distintos** (Alembic no tiene conflicto); no renumerar ninguna de las dos.
+
+**Aislamiento de bases (Evolution / Mind):** sin `LIFEOS_DATABASE_URL`, la configuración por defecto resuelve `%LOCALAPPDATA%\LifeOS\lifeos.db`. Cada rama debe apuntar a su propia base; usar `scripts/evolution.ps1` para fijar la URL de Evolution (`%LOCALAPPDATA%\LifeOS_Evolution\lifeos_evolution.db`) antes de ejecutar `alembic` o la aplicación. El wrapper **restaura** `LIFEOS_DATABASE_URL` y `LIFEOS_DATA_DIR` a sus valores previos al terminar (`finally`), para que la sesión del llamador no quede contaminada (P8 P1-1). `migrations/env.py` lee la misma configuración que la aplicación, por lo que migrar y ejecutar usan la misma base.
+
+**Uso de tests (P8 P2-5):** el único camino soportado es `scripts/evolution.ps1 pytest`. El wrapper elimina `LIFEOS_DATABASE_URL` (que `config.py` prioriza sobre `LIFEOS_DATA_DIR`) y `backend/tests/conftest.py` la elimina además antes de importar la app y verifica que la URL resuelta apunte al directorio temporal, fallando en ruidoso si no es así. No ejecutar `python -m pytest` ni `pytest` a secas con esa variable exportada: los tests correrían contra la base real de Evolution.
 
 ## 11. Ubicación de la base
 

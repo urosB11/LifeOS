@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.v1 import (
     analytics,
     backup,
+    calendar,
     dashboard,
     export,
     habits,
@@ -45,6 +46,7 @@ app.include_router(settings_api.router, prefix=settings.api_v1_prefix)
 app.include_router(analytics.router, prefix=settings.api_v1_prefix)
 app.include_router(export.router, prefix=settings.api_v1_prefix)
 app.include_router(backup.router, prefix=settings.api_v1_prefix)
+app.include_router(calendar.router, prefix=settings.api_v1_prefix)
 
 # --- Frontend static files (same origin, no CORS) ------------------------
 _frontend_dir = Path(__file__).resolve().parents[2] / "frontend"

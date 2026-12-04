@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from app.db.activity import ActivityEvent
 from app.db.session import engine
+from app.modules.calendar.models import Calendar, CalendarEvent, CalendarEventLink
 from app.modules.dashboard.models import WidgetPreference
 from app.modules.dashboard.repository import UserPreferenceRepository
 from app.modules.habits.models import Habit, HabitEntry
@@ -22,7 +23,9 @@ from app.modules.notes.models import Note, NoteProjectLink, NoteTag, NoteTaskLin
 from app.modules.projects.models import Project
 from app.modules.tasks.models import Task
 
-EXPORT_FORMAT_VERSION = 2
+# CAL-002 Stage 2 (§17): v2 → v3 al sumar las tablas del calendario
+# (`calendars`, `calendar_events`, `calendar_event_links`).
+EXPORT_FORMAT_VERSION = 3
 
 
 def _row_dict(row) -> dict[str, Any]:
@@ -48,6 +51,9 @@ def build_export(db) -> dict[str, Any]:
         "note_tags": list_table(NoteTag),
         "habits": list_table(Habit),
         "habit_entries": list_table(HabitEntry),
+        "calendars": list_table(Calendar),
+        "calendar_events": list_table(CalendarEvent),
+        "calendar_event_links": list_table(CalendarEventLink),
         "widget_preferences": list_table(WidgetPreference),
         "user_preferences": [
             {"key": p.key, "value": p.value, "updated_at": p.updated_at}

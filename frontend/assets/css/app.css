@@ -1372,6 +1372,21 @@ body {
   background: var(--danger-subtle);
 }
 
+/* Resaltado breve al llegar desde un deep link del calendario
+ * (CAL-003 Sprint C): visible pero discreto, sin animaciones. */
+.deep-link-focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface-hover);
+  transition: background-color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deep-link-focus {
+    transition: none;
+  }
+}
+
 /* --- Tema oscuro: los tokens viven en vars.css (Fase 8A) --- */
 /* Los tokens se resuelven automáticamente; no se necesitan overrides aquí. */
 

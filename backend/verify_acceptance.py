@@ -4,7 +4,8 @@ Recorre, contra un servidor Uvicorn real y una base temporal:
   1. instalacion limpia (alembic upgrade head desde base vacia);
   2. primer inicio y Health check;
   3. frontend estatico servido desde el mismo origen;
-  4. flujos criticos por API (proyecto, tarea, widgets, tema, export);
+  4. flujos criticos por API (proyecto, tarea, widgets, tema, habitos,
+     calendario CAL-002 Stage 2, export);
   5. cierre y reinicio del servidor;
   6. persistencia de datos y preferencias tras el reinicio.
 
@@ -33,6 +34,11 @@ ENV = {
     "LIFEOS_DATA_DIR": DATA_DIR,
     "LIFEOS_ALLOWED_HOSTS": f"127.0.0.1:{PORT},localhost:{PORT}",
 }
+# LIFEOS_DATABASE_URL tiene prioridad en config.py sobre LIFEOS_DATA_DIR. Si
+# estuviera definida (por ejemplo, por scripts/evolution.ps1), el servidor de
+# esta verificacion escribiria sus datos de prueba en esa base en lugar de la
+# temporal. Eliminarla garantiza que solo se toque esta base de pruebas.
+ENV.pop("LIFEOS_DATABASE_URL", None)
 
 failures = []
 
@@ -175,14 +181,52 @@ def main():
         check("vista semanal de habitos",
               status == 200 and len(week.get("items", [])) >= 1, body[:200])
 
+        # 4c. Flujos de calendario (CAL-002 Stage 2)
+        status, body = http("GET", "/api/v1/calendar/calendars")
+        calendars = json.loads(body) if status == 200 else []
+        check("calendario: calendario local sembrado",
+              status == 200 and len(calendars) == 1
+              and calendars[0].get("kind") == "local", body[:200])
+
+        status, body = http("POST", "/api/v1/calendar/events",
+                            {"title": "Evento de Acceptance",
+                             "all_day": True,
+                             "start_date": "2026-03-01",
+                             "end_date": "2026-03-01"})
+        event = json.loads(body) if status in (200, 201) else {}
+        check("calendario: crear evento de dia completo",
+              status == 201 and event.get("all_day") is True
+              and event.get("is_cancelled") is False, body[:200])
+
+        status, body = http("PATCH", f"/api/v1/calendar/events/{event.get('id')}",
+                            {"title": "Evento de Acceptance editado"})
+        check("calendario: editar evento",
+              status == 200
+              and json.loads(body).get("title") == "Evento de Acceptance editado",
+              body[:200])
+
+        status, body = http(
+            "GET", "/api/v1/calendar/range?from=2026-03-01&to=2026-03-31")
+        range_payload = json.loads(body) if status == 200 else {}
+        items = range_payload.get("items", [])
+        check("calendario: proyeccion por rango",
+              status == 200 and range_payload.get("warnings") == []
+              and any(i.get("item_type") == "calendar_event" for i in items),
+              body[:200])
+
         status, body = http("GET", "/api/v1/export")
         export = json.loads(body) if status == 200 else {}
         check("exportacion JSON versionada",
-              status == 200 and export.get("format_version") == 1
+              status == 200 and export.get("format_version") == 3
               and len(export.get("projects", [])) >= 1
               and len(export.get("tasks", [])) >= 1
               and len(export.get("habits", [])) >= 1
-              and len(export.get("habit_entries", [])) >= 1)
+              and len(export.get("habit_entries", [])) >= 1
+              and len(export.get("calendars", [])) >= 1
+              and len(export.get("calendar_events", [])) >= 1)
+
+        status, _body = http("DELETE", f"/api/v1/calendar/events/{event.get('id')}")
+        check("calendario: eliminar evento", status == 204)
 
         task_id = task.get("id")
         project_id = project.get("id")
@@ -214,6 +258,11 @@ def main():
         check("reinicio: el habito persiste",
               status == 200 and json.loads(body).get("name") == "Habito aceptacion",
               body[:200])
+
+        status, body = http(
+            "GET", "/api/v1/calendar/range?from=2026-03-01&to=2026-03-31")
+        check("reinicio: el calendario responde",
+              status == 200 and "items" in json.loads(body), body[:200])
     finally:
         stop_server(proc)
         print("[OK  ] servidor detenido (reinicio completado)")

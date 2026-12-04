@@ -5,6 +5,7 @@ transacción que el cambio de dominio (DATABASE.md sección 6).
 """
 
 from app.db.activity import record_event
+from app.modules.calendar.links import purge_entity_links
 from app.modules.projects.repository import ProjectRepository
 from app.modules.projects.schemas import ProjectCreate, ProjectOut, ProjectUpdate
 from app.modules.tasks.repository import TaskRepository
@@ -148,6 +149,9 @@ class ProjectService:
         task_count = self.project_repo.count_tasks_by_project(project_id)
         if task_count > 0:
             return False
+        # CAL-002 §11 (P5): purga los vínculos del calendario en la MISMA
+        # transacción que el borrado; no puede quedar un link huérfano.
+        purge_entity_links(self.db, "project", project_id)
         self.project_repo.delete(project)
         record_event(
             self.db,

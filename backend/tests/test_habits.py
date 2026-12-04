@@ -1,5 +1,10 @@
 """Tests de Hábitos — CRUD, validaciones, transiciones y borrado (Fase 7)."""
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from app.core.clock import DEFAULT_TIMEZONE
+
 
 def _create_habit(client, **overrides):
     payload = {
@@ -485,7 +490,11 @@ def test_habit_calendar_month(client):
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["month"] == "2026-11"
-    assert data["today"].startswith("2026-11")  # hoy cae en este mes
+    # `today` es la fecha local real del backend (zona por defecto del
+    # usuario), independiente del mes consultado. Antes se asumía
+    # "hoy cae en 2026-11" y el test fallaba fuera de ese mes (P8 P2-4).
+    expected_today = datetime.now(ZoneInfo(DEFAULT_TIMEZONE)).date().isoformat()
+    assert data["today"] == expected_today
     assert len(data["days"]) == 30
 
     by_date = {d["date"]: d for d in data["days"]}

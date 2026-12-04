@@ -54,7 +54,7 @@ function targetLabel(habit) {
   return `Meta: ${habit.target_value}${unit}`;
 }
 
-export async function renderHabitsView(container, apiBase) {
+export async function renderHabitsView(container, apiBase, focusHabitId = null) {
   container.innerHTML = `
     <div id="habits-view">
       <div class="section-header">
@@ -246,6 +246,42 @@ export async function renderHabitsView(container, apiBase) {
 
   function habitById(id) {
     return habits.find((h) => h.id === id);
+  }
+
+  // Deep link `#/habits/:id` (CAL-003 Sprint C): el hábito se localiza
+  // después de completar la carga. Primero se busca en "Hoy"; si no está
+  // programado para hoy se quitan los filtros que lo oculten en la tabla
+  // de gestión y se resalta la fila. Si no existe, se avisa sin salir de
+  // la sección. Los ids malformados comparan por `dataset` (sin selectores
+  // CSS) para no lanzar excepciones.
+  function focusHabit(habitId) {
+    const habit = habitById(habitId);
+    if (!habit) {
+      showError("El hábito vinculado ya no existe.");
+      return;
+    }
+    let row = null;
+    view.querySelectorAll("#habits-today .habit-row").forEach((el) => {
+      if (!row && el.dataset.id === habitId) row = el;
+    });
+    if (!row) {
+      if (filterCategoryEl.value || filterStatusEl.value) {
+        filterCategoryEl.value = "";
+        filterStatusEl.value = "";
+        renderManage();
+      }
+      manageEl.querySelectorAll("tr").forEach((el) => {
+        if (!row && el.dataset.id === habitId) row = el;
+      });
+    }
+    if (!row) {
+      showError("El hábito vinculado ya no está disponible.");
+      return;
+    }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    row.classList.add("deep-link-focus");
+    window.setTimeout(() => row.classList.remove("deep-link-focus"), 2600);
   }
 
   // --- Resumen y hoy ------------------------------------------------------
@@ -592,7 +628,7 @@ export async function renderHabitsView(container, apiBase) {
                    <button type="button" class="btn btn--secondary btn--sm" data-action="archive" data-id="${h.id}">Archivar</button>`
                 : `<button type="button" class="btn btn--secondary btn--sm" data-action="restore" data-id="${h.id}">Restaurar</button>`;
             return `
-              <tr>
+              <tr data-id="${h.id}">
                 <td>
                   <span class="habit-dot ${dotClass(h.color)}" aria-hidden="true"></span>
                   <strong>${esc(h.name)}</strong>
@@ -919,6 +955,7 @@ export async function renderHabitsView(container, apiBase) {
 
   try {
     await refresh();
+    if (focusHabitId) focusHabit(focusHabitId);
   } catch (error) {
     showError(`No se pudieron cargar los hábitos: ${error.message}`);
     todayEl.innerHTML = `<div class="empty-state">

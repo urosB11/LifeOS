@@ -8,7 +8,7 @@
 
 import { showToast, showConfirm } from "./app.js";
 
-export async function renderTasksView(container, apiBase) {
+export async function renderTasksView(container, apiBase, focusTaskId = null) {
   let projects = [];
   let currentTasks = [];
 
@@ -374,6 +374,25 @@ export async function renderTasksView(container, apiBase) {
     newBtn.focus();
   }
 
+  // Deep link `#/tasks/:id` (CAL-003 Sprint C): la tarea se localiza
+  // después de completar la carga, se abre su panel de edición y se
+  // resalta la fila de forma discreta. Si no existe, se avisa sin salir
+  // de la sección.
+  function focusTask(taskId) {
+    const task = currentTasks.find((t) => t.id === taskId);
+    if (!task) {
+      showToast("La tarea vinculada ya no existe.", "info");
+      return;
+    }
+    openEditPanel(taskId);
+    const row = document.getElementById(`task-row-${taskId}`);
+    if (!row) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    row.classList.add("deep-link-focus");
+    window.setTimeout(() => row.classList.remove("deep-link-focus"), 2600);
+  }
+
   async function submitForm() {
     if (form.pending) return;
     captureDraft();
@@ -558,7 +577,16 @@ export async function renderTasksView(container, apiBase) {
   filterProject.addEventListener("change", load);
 
   await loadProjects();
-  await load();
+  const loaded = await load();
+
+  if (focusTaskId) {
+    if (loaded === null) {
+      // La carga falló: no se puede afirmar que la tarea no exista.
+      showToast("No se pudo cargar la lista de tareas.", "error");
+    } else {
+      focusTask(focusTaskId);
+    }
+  }
 }
 
 function escapeHtml(text) {

@@ -177,6 +177,22 @@ Entregar una aplicación web local, responsive y de un solo usuario que permita 
 
 **FR-HAB-15 — Límites.** Sin notificaciones, gamificación excesiva, IA ni sincronización: el seguimiento es manual y offline; los eventos de actividad no incluyen nombres ni contenido de hábitos.
 
+### 3.10 Calendario (CAL-002, Stage 2)
+
+**FR-CAL-01 — Eventos propios.** Se crean, editan y eliminan eventos de día completo y con horario, con validación de rangos (`start_date <= end_date`; `starts_at_utc < ends_at_utc`) y de zona horaria. Un evento con horario se recibe como par UTC canónico o como juego local completo `local_start`/`local_end` con `timezone` obligatoria; los juegos son mutuamente excluyentes y el backend normaliza a UTC.
+
+**FR-CAL-02 — Consulta por rango y proyección unificada.** La consulta por rango devuelve eventos propios junto con los vencimientos de tareas (`tasks.due_date`) y los días programados de hábitos, **sin duplicar** datos de tareas ni hábitos: cada entidad conserva su fuente de verdad y se proyecta en el momento de la consulta. La ventana máxima es de 366 días.
+
+**FR-CAL-03 — Vinculación.** Los eventos se vinculan a tareas, proyectos y hábitos. Al eliminar la entidad dueña, sus referencias se purgan en la misma transacción, de modo que no quedan referencias huérfanas.
+
+**FR-CAL-04 — Vistas.** Vistas diaria, semanal y mensual con navegación principal `#/calendar`, utilizables en escritorio, tablet y móvil. El cliente no calcula zonas horarias ni recurrencias: recibe fechas ya resueltas del backend.
+
+**FR-CAL-05 — Recurrencia (Stage 3).** Recurrencia con el subconjunto RRULE documentado, exclusiones (`exdate`) y modificación de ocurrencias individuales. No forma parte del Stage 2.
+
+**FR-CAL-06 — Widget y acceso contextual (Stage 3).** Widget de semana en Home y visualización de eventos contextuales desde tareas, proyectos y hábitos. No forma parte del Stage 2.
+
+**FR-CAL-07 — Exportación y respaldo.** `calendars`, `calendar_events` y `calendar_event_links` se incluyen en la exportación JSON y en el respaldo/restauración de SQLite, con sus IDs y relaciones. La versión del formato de exportación sube cuando el calendario añade tablas.
+
 ## 4. Requisitos no funcionales
 
 - **NFR-01 Portabilidad:** no depender de servicios pagos o propietarios para las funciones esenciales.
@@ -222,9 +238,9 @@ El MVP se acepta cuando se demuestre que:
 
 - Módulos completos Work, Business, Finance y Mind.
 - Centro avanzado de Analytics transversal, comparaciones históricas, objetivos y reporting avanzado.
-- Calendario sincronizado con terceros y gestor completo de conocimiento.
+- Calendario sincronizado con terceros (ICS y Google) mientras P1/P4/Phase 14 estén pendientes; el **calendario local** queda dentro de alcance (FR-CAL-01 a FR-CAL-07). Gestor completo de conocimiento.
 - IA conversacional, memoria semántica y agentes autónomos.
-- Integraciones Gmail, Calendar, Telegram, GitHub u otros servicios.
+- Integraciones Gmail, Calendar, Telegram, GitHub u otros servicios; ICS y Google Calendar solo se habilitan con autorización explícita de Stage 4/5 (FR-CAL-05, FR-CAL-06 en Stage 3).
 - Sincronización cloud, acceso remoto, multiusuario y colaboración.
 - App Center con instalación dinámica de plugins de terceros.
 - Aplicaciones móviles nativas o empaquetado desktop.
